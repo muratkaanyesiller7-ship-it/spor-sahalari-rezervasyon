@@ -9,7 +9,7 @@
 
 ### 1. Aşama (Hedef: 17.12.2026)
 - [x] Ortak proje deposunun (`main`) ve kurulum dosyalarının hazırlanması
-- [ ] `feature/saha-modeli`: Saha oluşturma ve veri doğrulama kuralları + sınır değer / `pytest.raises` / `pytest.approx` testleri
+- [x] `feature/saha-modeli`: Saha oluşturma ve veri doğrulama kuralları + sınır değer / `pytest.raises` / `pytest.approx` testleri
 - [ ] `feature/flask-api-sahalar`: `/sahalar` GET & POST Flask API uç noktaları + `test_client` API testleri
 - [ ] `feature/statik-analiz-ve-kapsam`: `ruff` ve `mypy` kontrollerinin doğrulanması, dal kapsamı eksiklerinin kapatılması
 
@@ -30,3 +30,4 @@
 | Tarih | Branch | Yapılan İş | Yazılan Testler |
 |---|---|---|---|
 | 14.12.2026 | `main` | Proje iskeleti, `.gitignore`, `ruff.toml`, `README` dosyaları oluşturuldu | — |
+| 14.12.2026 | `feature/saha-modeli` | `Saha` veri modeli ve doğrulama kuralları eklendi (`spor_rezervasyon/saha.py`) | `tests/test_saha.py` (sınır değer, `pytest.raises`, `pytest.approx`) |
