@@ -1,0 +1,7 @@
+output-format = "concise"
+
+[lint]
+select = ["E", "W", "F", "B", "N", "SIM", "C90", "I"]
+
+[lint.mccabe]
+max-complexity = 5

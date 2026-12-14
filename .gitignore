@@ -1,0 +1,24 @@
+# Sanal ortam
+.venv/
+venv/
+
+# Python önbellekleri
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Test ve analiz çıktıları
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Yerel veritabanı ve ortam dosyaları
+*.db
+*.sqlite3
+.env
+
+# IDE ayarları
+.vscode/
+.idea/

@@ -1,0 +1,32 @@
+# Murat Kaan Yeşiller — Görev ve İlerleme Takibi
+
+- **E-posta:** `muratkaanyesiller7@gmail.com`
+- **Rol:** Ortak Geliştirici (Backend, Arayüz ve Testler)
+
+---
+
+## Yapılacak İşler
+
+### 1. Aşama (Hedef: 17.12.2026)
+- [x] Ortak proje deposunun (`main`) ve kurulum dosyalarının hazırlanması
+- [ ] `feature/saha-modeli`: Saha oluşturma ve veri doğrulama kuralları + sınır değer / `pytest.raises` / `pytest.approx` testleri
+- [ ] `feature/flask-api-sahalar`: `/sahalar` GET & POST Flask API uç noktaları + `test_client` API testleri
+- [ ] `feature/statik-analiz-ve-kapsam`: `ruff` ve `mypy` kontrollerinin doğrulanması, dal kapsamı eksiklerinin kapatılması
+
+### 2. Aşama (Hedef: 24.12.2026)
+- [ ] `feature/sqlite-sahalar`: SQLite bağlantı yönetimi ve `sahalar` tablosu + `tmp_path` veritabanı testleri
+- [ ] `feature/sablon-kalitimi-ve-css`: `base.html`, `style.css`, `url_for` ve saha listesi şablonu + şablon testleri
+- [ ] `feature/saha-guncelle-sil`: `/sahalar/<id>` `PUT` & `DELETE` uç noktaları ve saha yönetim testleri
+
+### 3. Aşama (Hedef: 31.12.2026)
+- [ ] `feature/playwright-saha-akisi`: Playwright ile gerçek tarayıcıda saha listeleme ve ekleme E2E testleri
+- [ ] `feature/saha-filtre-ve-doluluk`: Spor türüne/duruma göre saha filtreleme ve müsaitlik görünümü + testleri
+- [ ] Ortak final test, kapsam kontrolü ve sözlü sınav hazırlığı
+
+---
+
+## Yapılan İşler
+
+| Tarih | Branch | Yapılan İş | Yazılan Testler |
+|---|---|---|---|
+| 14.12.2026 | `main` | Proje iskeleti, `.gitignore`, `ruff.toml`, `README` dosyaları oluşturuldu | — |

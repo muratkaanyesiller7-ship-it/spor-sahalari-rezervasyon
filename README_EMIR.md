@@ -1,0 +1,31 @@
+# Mehmet Emir Abacı — Görev ve İlerleme Takibi
+
+- **E-posta:** `abacimehmetemir52@gmail.com`
+- **Rol:** Ortak Geliştirici (Backend, Arayüz ve Testler)
+
+---
+
+## Yapılacak İşler
+
+### 1. Aşama (Hedef: 17.12.2026)
+- [ ] `feature/rezervasyon-kurallari`: Rezervasyon saat çakışması ve ücret hesaplama kuralları + `parametrize` ve `hypothesis` testleri
+- [ ] `feature/flask-api-rezervasyon`: `/rezervasyonlar` GET & POST Flask API uç noktaları + `test_client` API testleri
+- [ ] `feature/api-hata-yonetimi`: API hata senaryoları (400/404/409) ve sınır durum testleri
+
+### 2. Aşama (Hedef: 24.12.2026)
+- [ ] `feature/sqlite-rezervasyonlar`: `rezervasyonlar` SQLite tablosu ve çakışma sorguları + veritabanı testleri
+- [ ] `feature/rezervasyon-sayfasi-formu`: Rezervasyon formu (`HTML`) ve listeleme sayfası + form POST testleri
+- [ ] `feature/rezervasyon-iptal-guncelle`: `/rezervasyonlar/<id>` `PUT` & `DELETE` uç noktaları + testleri
+
+### 3. Aşama (Hedef: 31.12.2026)
+- [ ] `feature/playwright-rezervasyon-akisi`: Playwright ile gerçek tarayıcıda rezervasyon oluşturma, çakışma ve iptal E2E testleri
+- [ ] `feature/indirim-ve-iptal-kurali`: Çoklu saat indirimi / iptal kuralları ve arama özelliği + testleri
+- [ ] Ortak final test, kapsam kontrolü ve sözlü sınav hazırlığı
+
+---
+
+## Yapılan İşler
+
+| Tarih | Branch | Yapılan İş | Yazılan Testler |
+|---|---|---|---|
+| 14.12.2026 | `main` | Kişisel görev planı oluşturuldu (`README_EMIR.md`) | — |
