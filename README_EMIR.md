@@ -8,7 +8,7 @@
 ## Yapılacak İşler
 
 ### 1. Aşama (Hedef: 17.12.2026)
-- [ ] `feature/rezervasyon-kurallari`: Rezervasyon saat çakışması ve ücret hesaplama kuralları + `parametrize` ve `hypothesis` testleri
+- [x] `feature/rezervasyon-kurallari`: Rezervasyon saat çakışması ve ücret hesaplama kuralları + `parametrize` ve `hypothesis` testleri
 - [ ] `feature/flask-api-rezervasyon`: `/rezervasyonlar` GET & POST Flask API uç noktaları + `test_client` API testleri
 - [ ] `feature/api-hata-yonetimi`: API hata senaryoları (400/404/409) ve sınır durum testleri
 
@@ -29,3 +29,4 @@
 | Tarih | Branch | Yapılan İş | Yazılan Testler |
 |---|---|---|---|
 | 14.12.2026 | `main` | Kişisel görev planı oluşturuldu (`README_EMIR.md`) | — |
+| 14.12.2026 | `feature/rezervasyon-kurallari` | Rezervasyon kuralları, çakışma kontrolü ve ücret hesabı eklendi (`spor_rezervasyon/rezervasyon.py`) | `tests/test_rezervasyon.py` (`parametrize`, `hypothesis`, hata testleri) |
