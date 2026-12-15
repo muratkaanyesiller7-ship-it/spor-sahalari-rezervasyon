@@ -7,6 +7,7 @@ from flask.json.provider import DefaultJSONProvider
 from flask.typing import ResponseReturnValue
 
 from spor_rezervasyon.depo import depo_olustur
+from spor_rezervasyon.rezervasyon_api import rezervasyon_bp
 from spor_rezervasyon.saha_api import saha_bp
 
 
@@ -24,6 +25,7 @@ def app_olustur(baslangic_verisi: bool = True) -> Flask:
     uygulama.extensions["depo"] = depo_olustur(baslangic_verisi=baslangic_verisi)
     uygulama.add_url_rule("/", endpoint="ana_sayfa", view_func=ana_sayfa_api)
     uygulama.register_blueprint(saha_bp)
+    uygulama.register_blueprint(rezervasyon_bp)
     return uygulama
 
 
