@@ -1,0 +1,33 @@
+"""Spor Sahaları Rezervasyon Sistemi Flask uygulaması."""
+
+from typing import cast
+
+from flask import Flask
+from flask.json.provider import DefaultJSONProvider
+from flask.typing import ResponseReturnValue
+
+from spor_rezervasyon.depo import depo_olustur
+from spor_rezervasyon.saha_api import saha_bp
+
+
+def ana_sayfa_api() -> ResponseReturnValue:
+    """API kök uç noktası için durum bilgisini döndürür."""
+    return {"uygulama": "Spor Sahaları Rezervasyon API", "durum": "calisiyor"}, 200
+
+
+def app_olustur(baslangic_verisi: bool = True) -> Flask:
+    """Flask uygulamasını yapılandırır ve Blueprint'leri kaydeder."""
+    uygulama = Flask(__name__)
+    json_saglayici = cast(DefaultJSONProvider, uygulama.json)
+    json_saglayici.ensure_ascii = False
+    json_saglayici.sort_keys = False
+    uygulama.extensions["depo"] = depo_olustur(baslangic_verisi=baslangic_verisi)
+    uygulama.add_url_rule("/", endpoint="ana_sayfa", view_func=ana_sayfa_api)
+    uygulama.register_blueprint(saha_bp)
+    return uygulama
+
+
+app = app_olustur()
+
+if __name__ == "__main__":  # pragma: no cover
+    app.run(debug=True)

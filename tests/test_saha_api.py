@@ -1,0 +1,144 @@
+"""/sahalar Flask API uç noktaları için test_client testleri."""
+
+import pytest
+from flask.testing import FlaskClient
+
+from spor_rezervasyon.app import app_olustur
+
+
+@pytest.fixture
+def istemci() -> FlaskClient:
+    """Her test için başlangıç verili izole bir Flask test istemcisi üretir."""
+    uygulama = app_olustur(baslangic_verisi=True)
+    return uygulama.test_client()
+
+
+def test_ana_sayfa_durum_bilgisi(istemci: FlaskClient) -> None:
+    yanit = istemci.get("/")
+    assert yanit.status_code == 200
+    veri = yanit.get_json()
+    assert veri["durum"] == "calisiyor"
+
+
+def test_sahalar_listesi_baslangic_kayitlari(istemci: FlaskClient) -> None:
+    yanit = istemci.get("/sahalar")
+    assert yanit.status_code == 200
+    sahalar = yanit.get_json()
+    assert len(sahalar) == 3
+    assert sahalar[0]["ad"] == "Merkez Halı Saha"
+    assert sahalar[0]["id"] == 1
+
+
+def test_bos_depo_ile_sahalar_bos_liste_doner() -> None:
+    bos_istemci = app_olustur(baslangic_verisi=False).test_client()
+    yanit = bos_istemci.get("/sahalar")
+    assert yanit.status_code == 200
+    assert yanit.get_json() == []
+
+
+@pytest.mark.parametrize(
+    ("sorgu", "beklenen_adet"),
+    [
+        ("futbol", 1),
+        (" TENIS ", 1),
+        ("voleybol", 0),
+    ],
+)
+def test_sahalar_spor_turu_filtresi(
+    istemci: FlaskClient,
+    sorgu: str,
+    beklenen_adet: int,
+) -> None:
+    yanit = istemci.get(f"/sahalar?spor_turu={sorgu}")
+    assert yanit.status_code == 200
+    assert len(yanit.get_json()) == beklenen_adet
+
+
+def test_tek_saha_getir_basarili(istemci: FlaskClient) -> None:
+    yanit = istemci.get("/sahalar/2")
+    assert yanit.status_code == 200
+    veri = yanit.get_json()
+    assert veri["id"] == 2
+    assert veri["ad"] == "Olimpik Basketbol Salonu"
+    assert veri["spor_turu"] == "basketbol"
+
+
+def test_olmayan_saha_404_doner(istemci: FlaskClient) -> None:
+    yanit = istemci.get("/sahalar/999")
+    assert yanit.status_code == 404
+    assert yanit.get_json() == {"hata": "Saha bulunamadı."}
+
+
+def test_yeni_saha_ekle_ve_tekrar_oku(istemci: FlaskClient) -> None:
+    gonderilen = {
+        "ad": "  Kapalı Voleybol Salonu  ",
+        "spor_turu": "VOLEYBOL",
+        "saatlik_ucret": 550.5,
+        "acilis_saati": 9,
+        "kapanis_saati": 22,
+        "aktif": True,
+    }
+    post_yanit = istemci.post("/sahalar", json=gonderilen)
+    assert post_yanit.status_code == 201
+    eklenen = post_yanit.get_json()
+    assert eklenen["id"] == 4
+    assert eklenen["ad"] == "Kapalı Voleybol Salonu"
+    assert eklenen["spor_turu"] == "voleybol"
+    assert eklenen["saatlik_ucret"] == pytest.approx(550.5)
+
+    get_yanit = istemci.get(f"/sahalar/{eklenen['id']}")
+    assert get_yanit.status_code == 200
+    assert get_yanit.get_json() == eklenen
+
+
+def test_yeni_saha_varsayilan_alanlarla_eklenir(istemci: FlaskClient) -> None:
+    post_yanit = istemci.post(
+        "/sahalar",
+        json={"ad": "Semt Sahası", "spor_turu": "futbol", "saatlik_ucret": 400},
+    )
+    assert post_yanit.status_code == 201
+    eklenen = post_yanit.get_json()
+    assert eklenen["acilis_saati"] == 8
+    assert eklenen["kapanis_saati"] == 23
+    assert eklenen["aktif"] is True
+
+
+def test_gecersiz_json_govde_400_doner(istemci: FlaskClient) -> None:
+    yanit = istemci.post("/sahalar", data="duz metin", content_type="text/plain")
+    assert yanit.status_code == 400
+    assert "JSON" in yanit.get_json()["hata"]
+
+
+@pytest.mark.parametrize(
+    "govde",
+    [
+        {"spor_turu": "futbol", "saatlik_ucret": 500},
+        {"ad": 123, "spor_turu": "futbol", "saatlik_ucret": 500},
+        {"ad": "Saha 1", "spor_turu": "futbol", "saatlik_ucret": "besyuz"},
+        {"ad": "Saha 1", "spor_turu": "futbol", "saatlik_ucret": True},
+        {
+            "ad": "Saha 1",
+            "spor_turu": "futbol",
+            "saatlik_ucret": 500,
+            "acilis_saati": "8",
+        },
+        {"ad": "Saha 1", "spor_turu": "futbol", "saatlik_ucret": 500, "aktif": "evet"},
+        {"ad": "ab", "spor_turu": "futbol", "saatlik_ucret": 500},
+        {"ad": "Saha 1", "spor_turu": "yuzme", "saatlik_ucret": 500},
+        {"ad": "Saha 1", "spor_turu": "futbol", "saatlik_ucret": 10},
+        {
+            "ad": "Saha 1",
+            "spor_turu": "futbol",
+            "saatlik_ucret": 500,
+            "acilis_saati": 20,
+            "kapanis_saati": 18,
+        },
+    ],
+)
+def test_saha_ekle_gecersiz_veri_400_doner(
+    istemci: FlaskClient,
+    govde: dict[str, object],
+) -> None:
+    yanit = istemci.post("/sahalar", json=govde)
+    assert yanit.status_code == 400
+    assert "hata" in yanit.get_json()
