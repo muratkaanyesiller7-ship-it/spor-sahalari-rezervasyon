@@ -9,7 +9,7 @@
 
 ### 1. Aşama (Hedef: 17.12.2026)
 - [x] `feature/rezervasyon-kurallari`: Rezervasyon saat çakışması ve ücret hesaplama kuralları + `parametrize` ve `hypothesis` testleri
-- [ ] `feature/flask-api-rezervasyon`: `/rezervasyonlar` GET & POST Flask API uç noktaları + `test_client` API testleri
+- [x] `feature/flask-api-rezervasyon`: `/rezervasyonlar` GET & POST Flask API uç noktaları + `test_client` API testleri
 - [ ] `feature/api-hata-yonetimi`: API hata senaryoları (400/404/409) ve sınır durum testleri
 
 ### 2. Aşama (Hedef: 24.12.2026)
@@ -30,3 +30,4 @@
 |---|---|---|---|
 | 14.12.2026 | `main` | Kişisel görev planı oluşturuldu (`README_EMIR.md`) | — |
 | 14.12.2026 | `feature/rezervasyon-kurallari` | Rezervasyon kuralları, çakışma kontrolü ve ücret hesabı eklendi (`spor_rezervasyon/rezervasyon.py`) | `tests/test_rezervasyon.py` (`parametrize`, `hypothesis`, hata testleri) |
+| 15.12.2026 | `feature/flask-api-rezervasyon` | `/rezervasyonlar` GET/POST API uç noktaları, ortak doğrulama yardımcıları ve depo rezervasyon metotları eklendi (`rezervasyon_api.py`, `api_yardimcilari.py`, `depo.py`, `app.py`) | `tests/test_rezervasyon_api.py` (`test_client` GET, filtre, POST, 400/404/409 testleri) |
