@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass, field
 
+from spor_rezervasyon.rezervasyon import Rezervasyon, rezervasyon_olustur
 from spor_rezervasyon.saha import Saha, saha_olustur
 
 BASLANGIC_SAHALARI: tuple[tuple[str, str, float, int, int], ...] = (
@@ -10,13 +11,30 @@ BASLANGIC_SAHALARI: tuple[tuple[str, str, float, int, int], ...] = (
     ("Açık Tenis Kortu", "tenis", 450.0, 7, 21),
 )
 
+BASLANGIC_REZERVASYONLARI: tuple[tuple[int, str, str, int, int], ...] = (
+    (1, "Ahmet Yılmaz", "2026-12-20", 18, 20),
+)
+
+
+def _rezervasyon_uygun_mu(
+    rezervasyon: Rezervasyon,
+    saha_id: int | None,
+    tarih: str | None,
+) -> bool:
+    """Rezervasyonun saha ve tarih filtrelerine uyup uymadığını döndürür."""
+    saha_uygun = saha_id is None or rezervasyon.saha_id == saha_id
+    tarih_uygun = tarih is None or rezervasyon.tarih == tarih.strip()
+    return saha_uygun and tarih_uygun
+
 
 @dataclass
 class VeriDeposu:
-    """Sahaları bellek üzerinde kimlik numarasıyla saklar."""
+    """Sahaları ve rezervasyonları bellek üzerinde kimlik numarasıyla saklar."""
 
     sahalar: dict[int, Saha] = field(default_factory=dict)
     sonraki_saha_id: int = 1
+    rezervasyonlar: dict[int, Rezervasyon] = field(default_factory=dict)
+    sonraki_rezervasyon_id: int = 1
 
     def saha_ekle(self, saha: Saha) -> int:
         """Yeni bir sahayı depoya ekler ve atanan kimliği döndürür."""
@@ -37,11 +55,44 @@ class VeriDeposu:
         aranan = spor_turu.strip().lower()
         return [(sid, saha) for sid, saha in kayitlar if saha.spor_turu == aranan]
 
+    def rezervasyon_ekle(self, rezervasyon: Rezervasyon) -> int:
+        """Yeni bir rezervasyonu depoya ekler ve atanan kimliği döndürür."""
+        rezervasyon_id = self.sonraki_rezervasyon_id
+        self.rezervasyonlar[rezervasyon_id] = rezervasyon
+        self.sonraki_rezervasyon_id += 1
+        return rezervasyon_id
+
+    def rezervasyon_getir(self, rezervasyon_id: int) -> Rezervasyon | None:
+        """Kimlik numarasına göre rezervasyonu bulur, yoksa None döndürür."""
+        return self.rezervasyonlar.get(rezervasyon_id)
+
+    def rezervasyonlari_listele(
+        self,
+        saha_id: int | None = None,
+        tarih: str | None = None,
+    ) -> list[tuple[int, Rezervasyon]]:
+        """Rezervasyonları isteğe bağlı saha veya tarih filtresiyle döndürür."""
+        return [
+            (rid, rez)
+            for rid, rez in self.rezervasyonlar.items()
+            if _rezervasyon_uygun_mu(rez, saha_id, tarih)
+        ]
+
+
+def _baslangic_kayitlarini_yukle(depo: VeriDeposu) -> None:
+    """Depoya varsayılan saha ve rezervasyon kayıtlarını ekler."""
+    for ad, spor_turu, ucret, acilis, kapanis in BASLANGIC_SAHALARI:
+        depo.saha_ekle(saha_olustur(ad, spor_turu, ucret, acilis, kapanis))
+    for saha_id, musteri, tarih, baslangic, bitis in BASLANGIC_REZERVASYONLARI:
+        saha = depo.sahalar[saha_id]
+        depo.rezervasyon_ekle(
+            rezervasyon_olustur(saha_id, saha, musteri, tarih, baslangic, bitis)
+        )
+
 
 def depo_olustur(baslangic_verisi: bool = True) -> VeriDeposu:
     """İsteğe bağlı başlangıç kayıtlarıyla yeni bir veri deposu oluşturur."""
     depo = VeriDeposu()
     if baslangic_verisi:
-        for ad, spor_turu, ucret, acilis, kapanis in BASLANGIC_SAHALARI:
-            depo.saha_ekle(saha_olustur(ad, spor_turu, ucret, acilis, kapanis))
+        _baslangic_kayitlarini_yukle(depo)
     return depo
