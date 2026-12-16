@@ -16,6 +16,16 @@ def ana_sayfa_api() -> ResponseReturnValue:
     return {"uygulama": "Spor Sahaları Rezervasyon API", "durum": "calisiyor"}, 200
 
 
+def _bulunamadi_hatasi(_hata: Exception) -> ResponseReturnValue:
+    """Tanımsız adreslerde HTML yerine JSON 404 yanıtı döndürür."""
+    return {"hata": "İstenen adres bulunamadı."}, 404
+
+
+def _metot_izinsiz_hatasi(_hata: Exception) -> ResponseReturnValue:
+    """Desteklenmeyen HTTP metotlarında JSON 405 yanıtı döndürür."""
+    return {"hata": "Bu adres için HTTP metodu desteklenmiyor."}, 405
+
+
 def app_olustur(baslangic_verisi: bool = True) -> Flask:
     """Flask uygulamasını yapılandırır ve Blueprint'leri kaydeder."""
     uygulama = Flask(__name__)
@@ -26,6 +36,8 @@ def app_olustur(baslangic_verisi: bool = True) -> Flask:
     uygulama.add_url_rule("/", endpoint="ana_sayfa", view_func=ana_sayfa_api)
     uygulama.register_blueprint(saha_bp)
     uygulama.register_blueprint(rezervasyon_bp)
+    uygulama.register_error_handler(404, _bulunamadi_hatasi)
+    uygulama.register_error_handler(405, _metot_izinsiz_hatasi)
     return uygulama
 
 

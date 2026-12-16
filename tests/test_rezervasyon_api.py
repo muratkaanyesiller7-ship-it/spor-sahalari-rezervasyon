@@ -158,6 +158,40 @@ def test_gecersiz_json_govde_400_doner(istemci: FlaskClient) -> None:
     assert "JSON" in yanit.get_json()["hata"]
 
 
+@pytest.mark.parametrize("sorgu", ["saha_id=0", "saha_id=-3"])
+def test_rezervasyonlar_pozitif_olmayan_saha_id_400_doner(
+    istemci: FlaskClient,
+    sorgu: str,
+) -> None:
+    yanit = istemci.get(f"/rezervasyonlar?{sorgu}")
+    assert yanit.status_code == 400
+    assert "pozitif" in yanit.get_json()["hata"]
+
+
+@pytest.mark.parametrize("tarih", ["2026-02-30", "20-12-2026", "gecersiz"])
+def test_rezervasyonlar_gecersiz_tarih_sorgusu_400_doner(
+    istemci: FlaskClient,
+    tarih: str,
+) -> None:
+    yanit = istemci.get(f"/rezervasyonlar?tarih={tarih}")
+    assert yanit.status_code == 400
+    assert "hata" in yanit.get_json()
+
+
+def test_tanimsiz_yol_ve_desteklenmeyen_metot_json_hata_doner(
+    istemci: FlaskClient,
+) -> None:
+    bulunamadi = istemci.get("/olmayan-uc-nokta")
+    assert bulunamadi.status_code == 404
+    assert bulunamadi.get_json() == {"hata": "İstenen adres bulunamadı."}
+
+    metot_yasak = istemci.delete("/sahalar")
+    assert metot_yasak.status_code == 405
+    assert metot_yasak.get_json() == {
+        "hata": "Bu adres için HTTP metodu desteklenmiyor."
+    }
+
+
 @pytest.mark.parametrize(
     "govde",
     [
