@@ -3,6 +3,14 @@ pythonpath = ["."]
 testpaths = ["tests"]
 addopts = "-v"
 
+[tool.coverage.run]
+source = ["spor_rezervasyon"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 100
+
 [tool.mypy]
 python_version = "3.14"
 warn_return_any = true
