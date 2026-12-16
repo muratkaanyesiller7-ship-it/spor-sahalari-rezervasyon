@@ -14,6 +14,7 @@ from spor_rezervasyon.rezervasyon import (
     Rezervasyon,
     rezervasyon_olustur,
     rezervasyon_sozluge_cevir,
+    tarihi_dogrula,
 )
 from spor_rezervasyon.saha import Saha
 
@@ -21,14 +22,25 @@ rezervasyon_bp = Blueprint("rezervasyon_api", __name__)
 
 
 def _saha_id_sorgusu_al() -> int | None:
-    """İsteğe bağlı saha_id sorgu parametresini tam sayı olarak çözer."""
+    """İsteğe bağlı saha_id sorgu parametresini pozitif tam sayı olarak çözer."""
     ham_saha_id = request.args.get("saha_id")
     if ham_saha_id is None:
         return None
     try:
-        return int(ham_saha_id)
+        saha_id = int(ham_saha_id)
     except ValueError as hata:
         raise ValueError("saha_id sorgu parametresi tam sayı olmalıdır.") from hata
+    if saha_id <= 0:
+        raise ValueError("saha_id sorgu parametresi pozitif olmalıdır.")
+    return saha_id
+
+
+def _tarih_sorgusu_al() -> str | None:
+    """İsteğe bağlı tarih sorgu parametresini YYYY-AA-GG olarak doğrular."""
+    ham_tarih = request.args.get("tarih")
+    if ham_tarih is None:
+        return None
+    return tarihi_dogrula(ham_tarih)
 
 
 def _istekten_rezervasyon_uret(
@@ -62,9 +74,9 @@ def rezervasyon_listesi_api() -> ResponseReturnValue:
     """Tüm rezervasyonları veya filtrelenmiş rezervasyonları listeler."""
     try:
         saha_id = _saha_id_sorgusu_al()
+        tarih = _tarih_sorgusu_al()
     except ValueError as hata:
         return {"hata": str(hata)}, 400
-    tarih = request.args.get("tarih")
     kayitlar = depoyu_al().rezervasyonlari_listele(saha_id=saha_id, tarih=tarih)
     return [rezervasyon_sozluge_cevir(rez, rid) for rid, rez in kayitlar], 200
 
