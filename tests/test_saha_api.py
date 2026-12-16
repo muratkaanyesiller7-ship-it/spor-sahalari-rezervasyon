@@ -109,6 +109,28 @@ def test_gecersiz_json_govde_400_doner(istemci: FlaskClient) -> None:
     assert "JSON" in yanit.get_json()["hata"]
 
 
+def test_json_liste_govde_400_doner(istemci: FlaskClient) -> None:
+    yanit = istemci.post("/sahalar", json=[1, 2, 3])
+    assert yanit.status_code == 400
+    assert "JSON" in yanit.get_json()["hata"]
+
+
+def test_pasif_saha_ekleme_ve_turkce_json_destegi(istemci: FlaskClient) -> None:
+    yanit = istemci.post(
+        "/sahalar",
+        json={
+            "ad": "Çim Saha Şube",
+            "spor_turu": "futbol",
+            "saatlik_ucret": 750.0,
+            "aktif": False,
+        },
+    )
+    assert yanit.status_code == 201
+    ham_metin = yanit.get_data(as_text=True)
+    assert "Çim Saha Şube" in ham_metin
+    assert yanit.get_json()["aktif"] is False
+
+
 @pytest.mark.parametrize(
     "govde",
     [
