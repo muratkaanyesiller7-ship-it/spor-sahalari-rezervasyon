@@ -17,6 +17,7 @@ E-posta: abacimehmetemir52@gmail.com
   - Olmayan bir adres veya yanlış HTTP metodu gelince HTML yerine JSON 404 ve 405 hatası dönmesini sağladım (`spor_rezervasyon/app.py`).
   - `GET /rezervasyonlar` için `saha_id` ve `tarih` sorgu parametrelerinin kontrolünü ekleyip testlerini yazdım (`tests/test_rezervasyon_api.py`).
 
-- **17.12.2026 (`main` ve `feature/github-sablonlari`):**
+- **17.12.2026 (`main`, `feature/github-sablonlari` ve `feature/rezervasyon-musteri-filtresi`):**
   - Rezervasyon POST isteğine yanlışlıkla liste gönderilmesi ve boşluklu tarih sorgusu için ek testler yazdım (`tests/test_rezervasyon_api.py`).
   - GitHub için hata raporu şablonu, PR kontrol listesi şablonu ve haftalık paket kontrolü için Dependabot dosyasını ekledim (`.github/`).
+  - `GET /rezervasyonlar` uç noktasına `?musteri=` arama filtresini ve testlerini ekledim (`spor_rezervasyon/rezervasyon_api.py`, `tests/test_rezervasyon_api.py`).
