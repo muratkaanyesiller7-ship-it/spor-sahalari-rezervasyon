@@ -19,5 +19,6 @@ E-posta: muratkaanyesiller7@gmail.com
   - Türkçe karakterlerin JSON çıktısında düzgün görünmesi ve pasif saha ekleme durumları için testler ekledim (`tests/test_saha_api.py`).
   - Tüm dosyaları `ruff` ve `mypy` ile kontrol ettim.
 
-- **17.12.2026 (`feature/ci-workflow`):**
+- **17.12.2026 (`feature/ci-workflow` ve `feature/saha-aktif-filtresi`):**
   - `requirements.txt` içindeki paket sürümlerini sabitledim ve `.github/workflows/ci.yml` dosyasını ekleyip GitHub Actions üzerinde `ruff`, `mypy` ve `pytest` kontrollerini çalıştırdım.
+  - `GET /sahalar` uç noktasına `?aktif=true/false` sorgu filtresini ve testlerini ekledim (`spor_rezervasyon/saha_api.py`, `tests/test_saha_api.py`).

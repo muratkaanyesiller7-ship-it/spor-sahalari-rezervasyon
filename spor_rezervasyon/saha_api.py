@@ -42,12 +42,33 @@ def _saha_olustur_istekten(veri: dict[str, object]) -> Saha:
     )
 
 
+def _aktif_sorgusu_al() -> bool | None:
+    """İsteğe bağlı aktif sorgu parametresini mantıksal değere çevirir."""
+    ham_aktif = request.args.get("aktif")
+    if ham_aktif is None:
+        return None
+    temiz = ham_aktif.strip().lower()
+    if temiz == "true":
+        return True
+    if temiz == "false":
+        return False
+    raise ValueError("aktif sorgu parametresi true veya false olmalıdır.")
+
+
 @saha_bp.get("/sahalar")
 def saha_listesi_api() -> ResponseReturnValue:
-    """Tüm sahaları veya spor türüne göre filtrelenmiş sahaları listeler."""
+    """Tüm sahaları veya spor türü/aktiflik filtresine göre sahaları listeler."""
+    try:
+        aktif_filtre = _aktif_sorgusu_al()
+    except ValueError as hata:
+        return {"hata": str(hata)}, 400
     spor_turu = request.args.get("spor_turu")
     kayitlar = depoyu_al().sahalari_listele(spor_turu=spor_turu)
-    sonuc = [saha_sozluge_cevir(saha, saha_id) for saha_id, saha in kayitlar]
+    sonuc = [
+        saha_sozluge_cevir(saha, saha_id)
+        for saha_id, saha in kayitlar
+        if aktif_filtre is None or saha.aktif is aktif_filtre
+    ]
     return sonuc, 200
 
 
