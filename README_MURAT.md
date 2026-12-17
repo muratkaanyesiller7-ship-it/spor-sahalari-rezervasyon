@@ -21,7 +21,6 @@
 ### 3. Aşama (Hedef: 31.12.2026)
 - [ ] `feature/playwright-saha-akisi`: Playwright ile gerçek tarayıcıda saha listeleme ve ekleme E2E testleri
 - [ ] `feature/saha-filtre-ve-doluluk`: Spor türüne/duruma göre saha filtreleme ve müsaitlik görünümü + testleri
-- [ ] `feature/ci-workflow`: GitHub Actions CI iş akışı ve CI rozetinin eklenmesi
 - [ ] Ortak final test, kapsam kontrolü ve sözlü sınav hazırlığı
 
 ---
@@ -34,4 +33,3 @@
 | 14.12.2026 | `feature/saha-modeli` | `Saha` veri modeli ve doğrulama kuralları eklendi (`spor_rezervasyon/saha.py`) | `tests/test_saha.py` (sınır değer, `pytest.raises`, `pytest.approx`) |
 | 15.12.2026 | `feature/flask-api-sahalar` | Flask uygulaması, bellek deposu ve `/sahalar` GET/POST API uç noktaları eklendi (`spor_rezervasyon/app.py`, `depo.py`, `saha_api.py`) | `tests/test_saha_api.py` (`test_client` GET, filtre, POST, 400/404 testleri) |
 | 16.12.2026 | `feature/statik-analiz-ve-kapsam` | `.gitignore` `.hypothesis/` eklendi, `pyproject.toml` içinde `%100` dal kapsamı zorunluluğu tanımlandı, `ruff` ve `mypy` tam doğrulandı | `tests/test_saha_api.py` (UTF-8 Türkçe JSON, pasif saha, liste gövde testleri) |
-| 17.12.2026 | `feature/ci-workflow` | `requirements.txt` sürümleri sabitlendi, GitHub Actions `.github/workflows/ci.yml` ve `README.md` CI rozeti ile sunucu çalıştırma rehberi eklendi | CI üzerinde `ruff`, `mypy` ve 108 `pytest` (%100 dal kapsamı) otomasyonu |
