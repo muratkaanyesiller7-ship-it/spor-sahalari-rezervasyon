@@ -1,5 +1,7 @@
 # Spor Sahaları Rezervasyon Sistemi
 
+![CI](https://github.com/muratkaanyesiller7-ship-it/spor-sahalari-rezervasyon/actions/workflows/ci.yml/badge.svg)
+
 Yazılım Kalite Güvencesi ve Testi dersi için yaptığımız proje.
 
 - Murat Kaan Yeşiller: [README_MURAT.md](README_MURAT.md)
