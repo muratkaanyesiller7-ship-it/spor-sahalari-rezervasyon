@@ -158,6 +158,20 @@ def test_gecersiz_json_govde_400_doner(istemci: FlaskClient) -> None:
     assert "JSON" in yanit.get_json()["hata"]
 
 
+def test_json_liste_govde_rezervasyon_400_doner(istemci: FlaskClient) -> None:
+    yanit = istemci.post("/rezervasyonlar", json=["gecersiz"])
+    assert yanit.status_code == 400
+    assert "JSON" in yanit.get_json()["hata"]
+
+
+def test_rezervasyonlar_bosluklu_tarih_sorgusu_temizlenir(
+    istemci: FlaskClient,
+) -> None:
+    yanit = istemci.get("/rezervasyonlar?tarih=%202026-12-20%20")
+    assert yanit.status_code == 200
+    assert len(yanit.get_json()) == 1
+
+
 @pytest.mark.parametrize("sorgu", ["saha_id=0", "saha_id=-3"])
 def test_rezervasyonlar_pozitif_olmayan_saha_id_400_doner(
     istemci: FlaskClient,
