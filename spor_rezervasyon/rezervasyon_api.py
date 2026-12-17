@@ -43,6 +43,13 @@ def _tarih_sorgusu_al() -> str | None:
     return tarihi_dogrula(ham_tarih)
 
 
+def _musteri_uygun_mu(rez: Rezervasyon, aranan: str | None) -> bool:
+    """Rezervasyonun müşteri adı aramasıyla eşleşip eşleşmediğini döndürür."""
+    if aranan is None:
+        return True
+    return aranan.strip().lower() in rez.musteri_adi.lower()
+
+
 def _istekten_rezervasyon_uret(
     depo: VeriDeposu,
     veri: dict[str, object],
@@ -77,8 +84,14 @@ def rezervasyon_listesi_api() -> ResponseReturnValue:
         tarih = _tarih_sorgusu_al()
     except ValueError as hata:
         return {"hata": str(hata)}, 400
+    musteri = request.args.get("musteri")
     kayitlar = depoyu_al().rezervasyonlari_listele(saha_id=saha_id, tarih=tarih)
-    return [rezervasyon_sozluge_cevir(rez, rid) for rid, rez in kayitlar], 200
+    sonuc = [
+        rezervasyon_sozluge_cevir(rez, rid)
+        for rid, rez in kayitlar
+        if _musteri_uygun_mu(rez, musteri)
+    ]
+    return sonuc, 200
 
 
 @rezervasyon_bp.get("/rezervasyonlar/<int:rezervasyon_id>")

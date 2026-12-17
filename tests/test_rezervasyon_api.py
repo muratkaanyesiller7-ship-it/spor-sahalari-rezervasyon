@@ -172,6 +172,17 @@ def test_rezervasyonlar_bosluklu_tarih_sorgusu_temizlenir(
     assert len(yanit.get_json()) == 1
 
 
+def test_rezervasyonlar_musteri_filtresi(istemci: FlaskClient) -> None:
+    eslesen = istemci.get("/rezervasyonlar?musteri=%20ahmet%20")
+    assert eslesen.status_code == 200
+    assert len(eslesen.get_json()) == 1
+    assert eslesen.get_json()[0]["musteri_adi"] == "Ahmet Yılmaz"
+
+    bulunamayan = istemci.get("/rezervasyonlar?musteri=OlmayanKisi")
+    assert bulunamayan.status_code == 200
+    assert bulunamayan.get_json() == []
+
+
 @pytest.mark.parametrize("sorgu", ["saha_id=0", "saha_id=-3"])
 def test_rezervasyonlar_pozitif_olmayan_saha_id_400_doner(
     istemci: FlaskClient,
