@@ -1,35 +1,20 @@
-# Murat Kaan Yeşiller — Görev ve İlerleme Takibi
+# Murat Kaan Yeşiller - Yaptığım İşler
 
-- **E-posta:** `muratkaanyesiller7@gmail.com`
-- **Rol:** Ortak Geliştirici (Backend, Arayüz ve Testler)
+E-posta: muratkaanyesiller7@gmail.com
 
----
+## Şimdiye Kadar Neler Yaptım?
 
-## Yapılacak İşler
+- **14.12.2026 (`main` ve `feature/saha-modeli`):**
+  - GitHub reposunu açtım, `.gitignore`, `ruff.toml` ve temel proje dosyalarını oluşturdum.
+  - Spor sahaları için saha oluşturma ve doğrulama fonksiyonlarını yazdım (`spor_rezervasyon/saha.py`).
+  - Saha adı uzunluğu, spor türü, saatlik ücret ve açılış-kapanış saatleri için birim testleri ekledim (`tests/test_saha.py`).
 
-### 1. Aşama (Hedef: 17.12.2026)
-- [x] Ortak proje deposunun (`main`) ve kurulum dosyalarının hazırlanması
-- [x] `feature/saha-modeli`: Saha oluşturma ve veri doğrulama kuralları + sınır değer / `pytest.raises` / `pytest.approx` testleri
-- [x] `feature/flask-api-sahalar`: `/sahalar` GET & POST Flask API uç noktaları + `test_client` API testleri
-- [x] `feature/statik-analiz-ve-kapsam`: `ruff` ve `mypy` kontrollerinin doğrulanması, dal kapsamı eksiklerinin kapatılması
+- **15.12.2026 (`feature/flask-api-sahalar`):**
+  - Flask uygulamasını başlattım ve verileri şimdilik bellekte tutacak yapıyı kurdum (`spor_rezervasyon/app.py`, `spor_rezervasyon/depo.py`).
+  - Sahaları listeleme, spor türüne göre filtreleme, tek saha getirme ve yeni saha ekleme uç noktalarını (`/sahalar`) yazdım (`spor_rezervasyon/saha_api.py`).
+  - Flask test istemcisiyle GET, POST ve hatalı veri (400/404) testlerini yazdım (`tests/test_saha_api.py`).
 
-### 2. Aşama (Hedef: 24.12.2026)
-- [ ] `feature/sqlite-sahalar`: SQLite bağlantı yönetimi ve `sahalar` tablosu + `tmp_path` veritabanı testleri
-- [ ] `feature/sablon-kalitimi-ve-css`: `base.html`, `style.css`, `url_for` ve saha listesi şablonu + şablon testleri
-- [ ] `feature/saha-guncelle-sil`: `/sahalar/<id>` `PUT` & `DELETE` uç noktaları ve saha yönetim testleri
-
-### 3. Aşama (Hedef: 31.12.2026)
-- [ ] `feature/playwright-saha-akisi`: Playwright ile gerçek tarayıcıda saha listeleme ve ekleme E2E testleri
-- [ ] `feature/saha-filtre-ve-doluluk`: Spor türüne/duruma göre saha filtreleme ve müsaitlik görünümü + testleri
-- [ ] Ortak final test, kapsam kontrolü ve sözlü sınav hazırlığı
-
----
-
-## Yapılan İşler
-
-| Tarih | Branch | Yapılan İş | Yazılan Testler |
-|---|---|---|---|
-| 14.12.2026 | `main` | Proje iskeleti, `.gitignore`, `ruff.toml`, `README` dosyaları oluşturuldu | — |
-| 14.12.2026 | `feature/saha-modeli` | `Saha` veri modeli ve doğrulama kuralları eklendi (`spor_rezervasyon/saha.py`) | `tests/test_saha.py` (sınır değer, `pytest.raises`, `pytest.approx`) |
-| 15.12.2026 | `feature/flask-api-sahalar` | Flask uygulaması, bellek deposu ve `/sahalar` GET/POST API uç noktaları eklendi (`spor_rezervasyon/app.py`, `depo.py`, `saha_api.py`) | `tests/test_saha_api.py` (`test_client` GET, filtre, POST, 400/404 testleri) |
-| 16.12.2026 | `feature/statik-analiz-ve-kapsam` | `.gitignore` `.hypothesis/` eklendi, `pyproject.toml` içinde `%100` dal kapsamı zorunluluğu tanımlandı, `ruff` ve `mypy` tam doğrulandı | `tests/test_saha_api.py` (UTF-8 Türkçe JSON, pasif saha, liste gövde testleri) |
+- **16.12.2026 (`feature/statik-analiz-ve-kapsam`):**
+  - Kodda eksik satır veya dal kalmasın diye `pyproject.toml` içine kapsam ayarlarını ekledim, `.gitignore` dosyasına `.hypothesis/` klasörünü koydum.
+  - Türkçe karakterlerin JSON çıktısında düzgün görünmesi ve pasif saha ekleme durumları için testler ekledim (`tests/test_saha_api.py`).
+  - Tüm dosyaları `ruff` ve `mypy` ile kontrol ettim.
