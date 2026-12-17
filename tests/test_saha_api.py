@@ -54,6 +54,31 @@ def test_sahalar_spor_turu_filtresi(
     assert len(yanit.get_json()) == beklenen_adet
 
 
+def test_sahalar_aktif_filtresi_ve_gecersiz_400(istemci: FlaskClient) -> None:
+    istemci.post(
+        "/sahalar",
+        json={
+            "ad": "Bakımdaki Saha",
+            "spor_turu": "tenis",
+            "saatlik_ucret": 350.0,
+            "aktif": False,
+        },
+    )
+
+    aktifler = istemci.get("/sahalar?aktif=true")
+    assert aktifler.status_code == 200
+    assert len(aktifler.get_json()) == 3
+
+    pasifler = istemci.get("/sahalar?aktif=FALSE")
+    assert pasifler.status_code == 200
+    assert len(pasifler.get_json()) == 1
+    assert pasifler.get_json()[0]["ad"] == "Bakımdaki Saha"
+
+    hatali = istemci.get("/sahalar?aktif=belki")
+    assert hatali.status_code == 400
+    assert "true veya false" in hatali.get_json()["hata"]
+
+
 def test_tek_saha_getir_basarili(istemci: FlaskClient) -> None:
     yanit = istemci.get("/sahalar/2")
     assert yanit.status_code == 200
