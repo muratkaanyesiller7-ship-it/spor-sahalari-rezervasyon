@@ -1,5 +1,7 @@
 # Spor Sahaları Rezervasyon Sistemi
 
+![CI](https://github.com/muratkaanyesiller7-ship-it/spor-sahalari-rezervasyon/actions/workflows/ci.yml/badge.svg)
+
 **Yazılım Kalite Güvencesi ve Testi** dersi kapsamında geliştirilen; Python, Flask, SQLite, pytest ve Playwright tabanlı **Spor Sahaları Rezervasyon Sistemi**.
 
 ## Takım Üyeleri ve Görev Takibi
@@ -36,11 +38,14 @@ pip install -r requirements.txt
 ## Çalıştırma ve Testler
 
 ```bash
+# Flask API sunucusunu başlatma (http://127.0.0.1:5000)
+python -m spor_rezervasyon.app
+
 # Birim ve API testleri
 python -m pytest -v
 
-# Dal kapsamı raporu
-python -m pytest --cov=. --cov-branch
+# Dal kapsamı raporu (%100 zorunlu)
+python -m pytest --cov
 
 # Statik analiz ve tip kontrolü
 python -m ruff check .
