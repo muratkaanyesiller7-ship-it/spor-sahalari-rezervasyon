@@ -18,3 +18,6 @@ E-posta: muratkaanyesiller7@gmail.com
   - Kodda eksik satır veya dal kalmasın diye `pyproject.toml` içine kapsam ayarlarını ekledim, `.gitignore` dosyasına `.hypothesis/` klasörünü koydum.
   - Türkçe karakterlerin JSON çıktısında düzgün görünmesi ve pasif saha ekleme durumları için testler ekledim (`tests/test_saha_api.py`).
   - Tüm dosyaları `ruff` ve `mypy` ile kontrol ettim.
+
+- **17.12.2026 (`feature/ci-workflow`):**
+  - `requirements.txt` içindeki paket sürümlerini sabitledim ve `.github/workflows/ci.yml` dosyasını ekleyip GitHub Actions üzerinde `ruff`, `mypy` ve `pytest` kontrollerini çalıştırdım.
