@@ -11,7 +11,6 @@
 - [x] `feature/rezervasyon-kurallari`: Rezervasyon saat çakışması ve ücret hesaplama kuralları + `parametrize` ve `hypothesis` testleri
 - [x] `feature/flask-api-rezervasyon`: `/rezervasyonlar` GET & POST Flask API uç noktaları + `test_client` API testleri
 - [x] `feature/api-hata-yonetimi`: API hata senaryoları (400/404/409) ve sınır durum testleri
-- [x] `feature/github-sablonlari`: Issue hata raporu şablonu, PR kontrol listesi şablonu ve Dependabot yapılandırması
 
 ### 2. Aşama (Hedef: 24.12.2026)
 - [ ] `feature/sqlite-rezervasyonlar`: `rezervasyonlar` SQLite tablosu ve çakışma sorguları + veritabanı testleri
@@ -21,6 +20,7 @@
 ### 3. Aşama (Hedef: 31.12.2026)
 - [ ] `feature/playwright-rezervasyon-akisi`: Playwright ile gerçek tarayıcıda rezervasyon oluşturma, çakışma ve iptal E2E testleri
 - [ ] `feature/indirim-ve-iptal-kurali`: Çoklu saat indirimi / iptal kuralları ve arama özelliği + testleri
+- [ ] `feature/github-sablonlari`: Issue hata raporu şablonu, PR kontrol listesi şablonu ve Dependabot yapılandırması
 - [ ] Ortak final test, kapsam kontrolü ve sözlü sınav hazırlığı
 
 ---

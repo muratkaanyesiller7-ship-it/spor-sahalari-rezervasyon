@@ -12,7 +12,6 @@
 - [x] `feature/saha-modeli`: Saha oluşturma ve veri doğrulama kuralları + sınır değer / `pytest.raises` / `pytest.approx` testleri
 - [x] `feature/flask-api-sahalar`: `/sahalar` GET & POST Flask API uç noktaları + `test_client` API testleri
 - [x] `feature/statik-analiz-ve-kapsam`: `ruff` ve `mypy` kontrollerinin doğrulanması, dal kapsamı eksiklerinin kapatılması
-- [x] `feature/ci-workflow`: Sabitlenmiş `requirements.txt`, `.github/workflows/ci.yml` (`ruff`, `mypy`, `pytest --cov`) ve CI rozeti
 
 ### 2. Aşama (Hedef: 24.12.2026)
 - [ ] `feature/sqlite-sahalar`: SQLite bağlantı yönetimi ve `sahalar` tablosu + `tmp_path` veritabanı testleri
@@ -22,6 +21,7 @@
 ### 3. Aşama (Hedef: 31.12.2026)
 - [ ] `feature/playwright-saha-akisi`: Playwright ile gerçek tarayıcıda saha listeleme ve ekleme E2E testleri
 - [ ] `feature/saha-filtre-ve-doluluk`: Spor türüne/duruma göre saha filtreleme ve müsaitlik görünümü + testleri
+- [ ] `feature/ci-workflow`: GitHub Actions CI iş akışı ve CI rozetinin eklenmesi
 - [ ] Ortak final test, kapsam kontrolü ve sözlü sınav hazırlığı
 
 ---
