@@ -1,6 +1,8 @@
 """Spor sahaları ve rezervasyonlar için SQLite kalıcı veritabanı katmanı."""
 
 import sqlite3
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 
 from spor_rezervasyon.depo import BASLANGIC_REZERVASYONLARI, BASLANGIC_SAHALARI
@@ -43,9 +45,20 @@ def veritabani_baglan(db_yolu: str) -> sqlite3.Connection:
     return baglanti
 
 
+@contextmanager
+def _baglanti_yonet(db_yolu: str) -> Iterator[sqlite3.Connection]:
+    """SQLite bağlantısını açar, işlem sonunda commit/rollback yapıp kapatır."""
+    baglanti = veritabani_baglan(db_yolu)
+    try:
+        with baglanti:
+            yield baglanti
+    finally:
+        baglanti.close()
+
+
 def tablolari_olustur(db_yolu: str) -> None:
     """Sahalar ve rezervasyonlar tablolarını yoksa oluşturur."""
-    with veritabani_baglan(db_yolu) as baglanti:
+    with _baglanti_yonet(db_yolu) as baglanti:
         baglanti.execute(
             "CREATE TABLE IF NOT EXISTS sahalar ("
             "id INTEGER PRIMARY KEY AUTOINCREMENT, "
@@ -114,7 +127,7 @@ def _rezervasyon_ekle_baglantida(
 
 def baslangic_verilerini_yukle(db_yolu: str) -> None:
     """Tablo boşsa başlangıç saha ve rezervasyon kayıtlarını ekler."""
-    with veritabani_baglan(db_yolu) as baglanti:
+    with _baglanti_yonet(db_yolu) as baglanti:
         sayim = baglanti.execute("SELECT COUNT(*) FROM sahalar").fetchone()
         if int(sayim[0]) > 0:
             return
@@ -141,12 +154,12 @@ class SqliteDeposu:
 
     def saha_ekle(self, saha: Saha) -> int:
         """Yeni sahayı veritabanına kaydeder ve kimlik numarasını döndürür."""
-        with veritabani_baglan(self.db_yolu) as baglanti:
+        with _baglanti_yonet(self.db_yolu) as baglanti:
             return _saha_ekle_baglantida(baglanti, saha)
 
     def saha_getir(self, saha_id: int) -> Saha | None:
         """Kimlik numarasına göre sahayı bulur, yoksa None döndürür."""
-        with veritabani_baglan(self.db_yolu) as baglanti:
+        with _baglanti_yonet(self.db_yolu) as baglanti:
             satir = baglanti.execute(
                 "SELECT * FROM sahalar WHERE id = ?", (saha_id,)
             ).fetchone()
@@ -156,7 +169,7 @@ class SqliteDeposu:
 
     def sahalari_listele(self, spor_turu: str | None = None) -> list[tuple[int, Saha]]:
         """Tüm sahaları veya spor türüne göre filtrelenmiş sahaları döndürür."""
-        with veritabani_baglan(self.db_yolu) as baglanti:
+        with _baglanti_yonet(self.db_yolu) as baglanti:
             if spor_turu is None:
                 satirlar = baglanti.execute(
                     "SELECT * FROM sahalar ORDER BY id"
@@ -171,12 +184,12 @@ class SqliteDeposu:
 
     def rezervasyon_ekle(self, rezervasyon: Rezervasyon) -> int:
         """Yeni rezervasyonu veritabanına kaydeder ve kimliğini döndürür."""
-        with veritabani_baglan(self.db_yolu) as baglanti:
+        with _baglanti_yonet(self.db_yolu) as baglanti:
             return _rezervasyon_ekle_baglantida(baglanti, rezervasyon)
 
     def rezervasyon_getir(self, rezervasyon_id: int) -> Rezervasyon | None:
         """Kimlik numarasına göre rezervasyonu bulur, yoksa None döndürür."""
-        with veritabani_baglan(self.db_yolu) as baglanti:
+        with _baglanti_yonet(self.db_yolu) as baglanti:
             satir = baglanti.execute(
                 "SELECT * FROM rezervasyonlar WHERE id = ?", (rezervasyon_id,)
             ).fetchone()
@@ -192,7 +205,7 @@ class SqliteDeposu:
         """Rezervasyonları isteğe bağlı saha veya tarih filtresiyle döndürür."""
         kosullar, parametreler = _rezervasyon_filtre_sql(saha_id, tarih)
         sorgu = f"SELECT * FROM rezervasyonlar {kosullar} ORDER BY id"
-        with veritabani_baglan(self.db_yolu) as baglanti:
+        with _baglanti_yonet(self.db_yolu) as baglanti:
             satirlar = baglanti.execute(sorgu, parametreler).fetchall()
         return [_satirdan_rezervasyon(satir) for satir in satirlar]
 
