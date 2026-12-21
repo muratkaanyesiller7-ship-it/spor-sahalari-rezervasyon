@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <title>{% block baslik %}Spor Sahaları{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='stil.css') }}">
+</head>
+<body>
+  <nav>
+    <a href="{{ url_for('saha_api.web_ana_sayfa') }}">Tüm Sahalar</a>
+  </nav>
+  <main>
+    {% block icerik %}{% endblock %}
+  </main>
+</body>
+</html>

@@ -23,3 +23,7 @@ E-posta: muratkaanyesiller7@gmail.com
   - `requirements.txt` içindeki paket sürümlerini sabitledim ve `.github/workflows/ci.yml` dosyasını ekleyip GitHub Actions üzerinde `ruff`, `mypy` ve `pytest` kontrollerini çalıştırdım.
   - `GET /sahalar` uç noktasına `?aktif=true/false` sorgu filtresini ve testlerini ekledim (`spor_rezervasyon/saha_api.py`, `tests/test_saha_api.py`).
   - `CI` dosyasına sürüm etiketi (`v*`) ile çalışan `yayin` işini ve `README.md` üzerine CI rozetini ekledim.
+
+- **21.12.2026 (`feature/web-saha-sayfalari`):**
+  - Tarayıcıda sahaları listelemek ve detaylarını görmek için `base.html` şablon kalıtımıyla Jinja2 HTML sayfalarını ve `static/stil.css` dosyasını ekledim (`spor_rezervasyon/templates/`, `spor_rezervasyon/static/`, `spor_rezervasyon/saha_api.py`).
+  - Sayfa testleri, `404` HTML sayfası testi ve `<script>` XSS kaçışlama testini yazdım (`tests/test_web_sayfalari.py`).

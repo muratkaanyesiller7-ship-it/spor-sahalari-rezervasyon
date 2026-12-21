@@ -1,6 +1,6 @@
 """Spor sahaları için Flask JSON API uç noktaları."""
 
-from flask import Blueprint, request
+from flask import Blueprint, render_template, request
 from flask.typing import ResponseReturnValue
 
 from spor_rezervasyon.api_yardimcilari import (
@@ -93,3 +93,23 @@ def saha_ekle_api() -> ResponseReturnValue:
         return {"hata": str(hata)}, 400
     yeni_id = depoyu_al().saha_ekle(yeni_saha)
     return saha_sozluge_cevir(yeni_saha, yeni_id), 201
+
+
+@saha_bp.get("/web")
+def web_ana_sayfa() -> ResponseReturnValue:
+    """Spor sahalarını tarayıcı için HTML sayfasında listeler."""
+    kayitlar = depoyu_al().sahalari_listele()
+    sahalar = [saha_sozluge_cevir(saha, saha_id) for saha_id, saha in kayitlar]
+    return render_template("sahalar.html", sahalar=sahalar), 200
+
+
+@saha_bp.get("/web/sahalar/<int:saha_id>")
+def web_saha_detay(saha_id: int) -> ResponseReturnValue:
+    """Tek bir spor sahasının detay HTML sayfasını döndürür."""
+    saha = depoyu_al().saha_getir(saha_id)
+    if saha is None:
+        return render_template("bulunamadi.html"), 404
+    return (
+        render_template("saha_detay.html", saha=saha_sozluge_cevir(saha, saha_id)),
+        200,
+    )
