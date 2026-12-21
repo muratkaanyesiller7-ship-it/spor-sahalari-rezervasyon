@@ -21,3 +21,7 @@ E-posta: abacimehmetemir52@gmail.com
   - Rezervasyon POST isteğine yanlışlıkla liste gönderilmesi ve boşluklu tarih sorgusu için ek testler yazdım (`tests/test_rezervasyon_api.py`).
   - GitHub için hata raporu şablonu, PR kontrol listesi şablonu ve haftalık paket kontrolü için Dependabot dosyasını ekledim (`.github/`).
   - `GET /rezervasyonlar` uç noktasına `?musteri=` arama filtresini ve testlerini ekledim (`spor_rezervasyon/rezervasyon_api.py`, `tests/test_rezervasyon_api.py`).
+
+- **21.12.2026 (`feature/sqlite-veritabani`):**
+  - Verileri kalıcı tutmak için SQLite bağlantı, tablo oluşturma ve sorgulama modülünü yazdım (`spor_rezervasyon/veritabani.py`).
+  - `tmp_path` geçici veritabanı dosyalarıyla kalıcılık ve filtreleme testlerini ekledim (`tests/test_veritabani.py`).
