@@ -24,6 +24,9 @@ jobs:
           python -m ruff format --check .
           python -m mypy .
 
+      - name: Tarayıcıyı kur
+        run: python -m playwright install --with-deps chromium
+
       - name: Testler ve dal kapsami
         run: python -m pytest --cov
 

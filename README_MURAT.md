@@ -32,3 +32,8 @@ E-posta: muratkaanyesiller7@gmail.com
   - Saha API'sine `PUT /sahalar/<id>` ve `DELETE /sahalar/<id>` uç noktalarını ekleyip depo metotlarını (`saha_guncelle`, `saha_sil`) yazdım (`spor_rezervasyon/saha_api.py`, `spor_rezervasyon/depo.py`).
   - Tarayıcıdan yeni saha eklemek için `/web/sahalar/yeni` formunu (`templates/saha_yeni.html`), menü bağlantısını ve detay sayfasına `Sil` düğmesini ekledim; hatalı girişte kullanıcının yazdığı alanların korunmasını sağladım.
   - Güncelleme, silme, form yönlendirme (302) ve hatalı form (400) testlerini ekledim (`tests/test_saha_api.py`, `tests/test_web_sayfalari.py`).
+
+- **25.12.2026 (`feature/playwright-saha-e2e`):**
+  - Playwright 101 ile gerçek Chromium tarayıcısında çalışan uçtan uca (E2E) saha testlerini yazdım (`tests/test_tarayici_saha.py`).
+  - Ana sayfa, menü geçişleri, form doldurup saha ekleme, hatalı formda değer koruma ve `Sil` düğmesi akışlarını `expect` ile doğruladım.
+  - CI içinde tarayıcı testlerinin çalışabilmesi için `requirements.txt` içine `playwright==1.66.0` ve `.github/workflows/ci.yml` içine Chromium kurulum adımını ekledim.
