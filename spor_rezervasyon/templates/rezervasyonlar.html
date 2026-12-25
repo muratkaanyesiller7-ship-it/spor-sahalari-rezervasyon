@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block baslik %}Rezervasyonlar{% endblock %}
+
+{% block icerik %}
+<h1>Rezervasyonlar</h1>
+<ul>
+  {% for rez in rezervasyonlar %}
+  <li class="kart">
+    <strong>{{ rez.musteri_adi }}</strong> — Saha #{{ rez.saha_id }}
+    ({{ rez.tarih }}, {{ rez.baslangic_saati }}:00 - {{ rez.bitis_saati }}:00,
+    {{ rez.toplam_ucret }} TL)
+    <form method="post" action="{{ url_for('rezervasyon_api.web_rezervasyon_sil', rezervasyon_id=rez.id) }}">
+      <button type="submit">İptal Et</button>
+    </form>
+  </li>
+  {% else %}
+  <li>Henüz kayıtlı rezervasyon yok.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

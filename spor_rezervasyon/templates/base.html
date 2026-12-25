@@ -9,6 +9,8 @@
   <nav>
     <a href="{{ url_for('saha_api.web_ana_sayfa') }}">Tüm Sahalar</a>
     <a href="{{ url_for('saha_api.web_yeni_saha_formu') }}">Saha ekle</a>
+    <a href="{{ url_for('rezervasyon_api.web_rezervasyon_listesi') }}">Rezervasyonlar</a>
+    <a href="{{ url_for('rezervasyon_api.web_yeni_rezervasyon_formu') }}">Rezervasyon ekle</a>
   </nav>
   <main>
     {% block icerik %}{% endblock %}

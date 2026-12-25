@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block baslik %}Rezervasyon ekle{% endblock %}
+
+{% block icerik %}
+<h1>Rezervasyon ekle</h1>
+{% if hata %}
+<p class="hata">{{ hata }}</p>
+{% endif %}
+<form method="post" action="{{ url_for('rezervasyon_api.web_yeni_rezervasyon_kaydet') }}">
+  <p>
+    <label>Saha
+      <select name="saha_id">
+        {% for saha in sahalar %}
+        <option value="{{ saha.id }}" {% if secili_saha_id == (saha.id | string) %}selected{% endif %}>{{ saha.ad }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </p>
+  <p><label>Müşteri adı <input name="musteri_adi" value="{{ musteri_adi }}"></label></p>
+  <p><label>Tarih <input name="tarih" value="{{ tarih }}"></label></p>
+  <p><label>Başlangıç saati <input name="baslangic_saati" value="{{ baslangic_saati }}"></label></p>
+  <p><label>Bitiş saati <input name="bitis_saati" value="{{ bitis_saati }}"></label></p>
+  <button type="submit">Kaydet</button>
+</form>
+{% endblock %}

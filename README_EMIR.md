@@ -30,3 +30,8 @@ E-posta: abacimehmetemir52@gmail.com
   - `SqliteDeposu` katmanını `app_olustur(db_yolu=...)` ile Flask uygulamasına bağladım ve güncelleme/silme SQL metotlarını ekledim (`spor_rezervasyon/app.py`, `spor_rezervasyon/veritabani.py`, `spor_rezervasyon/depo.py`).
   - Rezervasyon API'sine `PUT /rezervasyonlar/<id>` ve `DELETE /rezervasyonlar/<id>` uç noktalarını yazdım; güncellerken kendi saatiyle çakışma hatası vermemesini sağladım (`spor_rezervasyon/rezervasyon_api.py`).
   - SQLite kalıcılık testleri ile PUT/DELETE API testlerini ekledim (`tests/test_veritabani.py`, `tests/test_rezervasyon_api.py`).
+
+- **25.12.2026 (`feature/rezervasyon-web-ve-playwright-e2e`):**
+  - Tarayıcıdan rezervasyon listesi görmek, yeni rezervasyon eklemek ve iptal etmek için `rezervasyonlar.html` ve `rezervasyon_yeni.html` sayfalarını ekledim (`spor_rezervasyon/templates/`, `spor_rezervasyon/rezervasyon_api.py`).
+  - Flask test istemcisiyle rezervasyon form, çakışma (409), XSS kaçışlama ve silme testlerini yazdım (`tests/test_rezervasyon_web.py`).
+  - Playwright 101 ile SQLite veritabanlı canlı sunucu üzerinde gerçek Chromium tarayıcı E2E testlerini ekledim (`tests/test_tarayici_rezervasyon.py`).
