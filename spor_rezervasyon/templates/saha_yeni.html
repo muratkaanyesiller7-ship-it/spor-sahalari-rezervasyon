@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block baslik %}Saha ekle{% endblock %}
+
+{% block icerik %}
+<h1>Saha ekle</h1>
+{% if hata %}
+<p class="hata">{{ hata }}</p>
+{% endif %}
+<form method="post" action="{{ url_for('saha_api.web_yeni_saha_kaydet') }}">
+  <p><label>Ad <input name="ad" value="{{ ad }}"></label></p>
+  <p><label>Spor türü <input name="spor_turu" value="{{ spor_turu }}"></label></p>
+  <p><label>Saatlik ücret <input name="saatlik_ucret" value="{{ saatlik_ucret }}"></label></p>
+  <p><label>Açılış saati <input name="acilis_saati" value="{{ acilis_saati }}"></label></p>
+  <p><label>Kapanış saati <input name="kapanis_saati" value="{{ kapanis_saati }}"></label></p>
+  <button type="submit">Kaydet</button>
+</form>
+{% endblock %}

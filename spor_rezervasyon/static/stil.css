@@ -1,0 +1,57 @@
+body {
+  font-family: sans-serif;
+  max-width: 44rem;
+  margin: 2rem auto;
+  padding: 0 1rem;
+  color: #1f2937;
+}
+
+nav {
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #d1d5db;
+}
+
+nav a {
+  margin-right: 1rem;
+  color: #0f766e;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.kart {
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.etiket {
+  font-size: 0.85rem;
+  color: #065f46;
+}
+
+.pasif {
+  color: #b00020;
+}
+
+.hata {
+  color: #b00020;
+  font-weight: 600;
+}
+
+form p {
+  margin-bottom: 0.75rem;
+}
+
+label {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+button {
+  padding: 0.45rem 0.9rem;
+  cursor: pointer;
+}
+

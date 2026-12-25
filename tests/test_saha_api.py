@@ -4,6 +4,8 @@ import pytest
 from flask.testing import FlaskClient
 
 from spor_rezervasyon.app import app_olustur
+from spor_rezervasyon.depo import depo_olustur
+from spor_rezervasyon.saha import saha_olustur
 
 
 @pytest.fixture
@@ -189,3 +191,79 @@ def test_saha_ekle_gecersiz_veri_400_doner(
     yanit = istemci.post("/sahalar", json=govde)
     assert yanit.status_code == 400
     assert "hata" in yanit.get_json()
+
+
+def test_saha_guncelle_basarili_ve_tekrar_okunur(istemci: FlaskClient) -> None:
+    post_yanit = istemci.post(
+        "/sahalar",
+        json={"ad": "Eski Saha", "spor_turu": "futbol", "saatlik_ucret": 500},
+    )
+    saha_id = post_yanit.get_json()["id"]
+
+    put_yanit = istemci.put(
+        f"/sahalar/{saha_id}",
+        json={
+            "ad": "Yenilenmiş Saha",
+            "spor_turu": "tenis",
+            "saatlik_ucret": 620.0,
+            "acilis_saati": 7,
+            "kapanis_saati": 22,
+            "aktif": False,
+        },
+    )
+    assert put_yanit.status_code == 200
+    guncel = put_yanit.get_json()
+    assert guncel["ad"] == "Yenilenmiş Saha"
+    assert guncel["spor_turu"] == "tenis"
+    assert guncel["aktif"] is False
+
+    okunan = istemci.get(f"/sahalar/{saha_id}").get_json()
+    assert okunan == guncel
+
+
+def test_saha_guncelle_hatali_veri_400_kaydi_bozmaz(istemci: FlaskClient) -> None:
+    post_yanit = istemci.post(
+        "/sahalar",
+        json={"ad": "Korunan Saha", "spor_turu": "futbol", "saatlik_ucret": 500},
+    )
+    saha_id = post_yanit.get_json()["id"]
+
+    gecersiz_json = istemci.put(
+        f"/sahalar/{saha_id}", data="bozuk", content_type="text/plain"
+    )
+    assert gecersiz_json.status_code == 400
+
+    gecersiz_veri = istemci.put(
+        f"/sahalar/{saha_id}",
+        json={"ad": "ab", "spor_turu": "futbol", "saatlik_ucret": 500},
+    )
+    assert gecersiz_veri.status_code == 400
+    assert istemci.get(f"/sahalar/{saha_id}").get_json()["ad"] == "Korunan Saha"
+
+
+def test_olmayan_saha_guncelleme_404_doner(istemci: FlaskClient) -> None:
+    yanit = istemci.put(
+        "/sahalar/9999",
+        json={"ad": "Olmayan Saha", "spor_turu": "futbol", "saatlik_ucret": 500},
+    )
+    assert yanit.status_code == 404
+    assert yanit.get_json() == {"hata": "Saha bulunamadı."}
+    depo = depo_olustur(baslangic_verisi=False)
+    assert depo.saha_guncelle(9999, saha_olustur("Test Saha", "futbol", 500.0)) is False
+
+
+def test_saha_sil_basarili_ve_404_doner(istemci: FlaskClient) -> None:
+    post_yanit = istemci.post(
+        "/sahalar",
+        json={"ad": "Silinecek Saha", "spor_turu": "voleybol", "saatlik_ucret": 400},
+    )
+    saha_id = post_yanit.get_json()["id"]
+
+    sil_yanit = istemci.delete(f"/sahalar/{saha_id}")
+    assert sil_yanit.status_code == 200
+    assert sil_yanit.get_json() == {"mesaj": "Saha silindi."}
+    assert istemci.get(f"/sahalar/{saha_id}").status_code == 404
+
+    tekrar_sil = istemci.delete(f"/sahalar/{saha_id}")
+    assert tekrar_sil.status_code == 404
+    assert tekrar_sil.get_json() == {"hata": "Saha bulunamadı."}

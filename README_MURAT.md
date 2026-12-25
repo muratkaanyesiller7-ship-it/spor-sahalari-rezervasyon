@@ -23,3 +23,17 @@ E-posta: muratkaanyesiller7@gmail.com
   - `requirements.txt` içindeki paket sürümlerini sabitledim ve `.github/workflows/ci.yml` dosyasını ekleyip GitHub Actions üzerinde `ruff`, `mypy` ve `pytest` kontrollerini çalıştırdım.
   - `GET /sahalar` uç noktasına `?aktif=true/false` sorgu filtresini ve testlerini ekledim (`spor_rezervasyon/saha_api.py`, `tests/test_saha_api.py`).
   - `CI` dosyasına sürüm etiketi (`v*`) ile çalışan `yayin` işini ve `README.md` üzerine CI rozetini ekledim.
+
+- **21.12.2026 (`feature/web-saha-sayfalari`):**
+  - Tarayıcıda sahaları listelemek ve detaylarını görmek için `base.html` şablon kalıtımıyla Jinja2 HTML sayfalarını ve `static/stil.css` dosyasını ekledim (`spor_rezervasyon/templates/`, `spor_rezervasyon/static/`, `spor_rezervasyon/saha_api.py`).
+  - Sayfa testleri, `404` HTML sayfası testi ve `<script>` XSS kaçışlama testini yazdım (`tests/test_web_sayfalari.py`).
+
+- **23.12.2026 (`feature/saha-crud-ve-web-formu`):**
+  - Saha API'sine `PUT /sahalar/<id>` ve `DELETE /sahalar/<id>` uç noktalarını ekleyip depo metotlarını (`saha_guncelle`, `saha_sil`) yazdım (`spor_rezervasyon/saha_api.py`, `spor_rezervasyon/depo.py`).
+  - Tarayıcıdan yeni saha eklemek için `/web/sahalar/yeni` formunu (`templates/saha_yeni.html`), menü bağlantısını ve detay sayfasına `Sil` düğmesini ekledim; hatalı girişte kullanıcının yazdığı alanların korunmasını sağladım.
+  - Güncelleme, silme, form yönlendirme (302) ve hatalı form (400) testlerini ekledim (`tests/test_saha_api.py`, `tests/test_web_sayfalari.py`).
+
+- **25.12.2026 (`feature/playwright-saha-e2e`):**
+  - Playwright 101 ile gerçek Chromium tarayıcısında çalışan uçtan uca (E2E) saha testlerini yazdım (`tests/test_tarayici_saha.py`).
+  - Ana sayfa, menü geçişleri, form doldurup saha ekleme, hatalı formda değer koruma ve `Sil` düğmesi akışlarını `expect` ile doğruladım.
+  - CI içinde tarayıcı testlerinin çalışabilmesi için `requirements.txt` içine `playwright==1.66.0` ve `.github/workflows/ci.yml` içine Chromium kurulum adımını ekledim.

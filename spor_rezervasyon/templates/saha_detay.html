@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block baslik %}{{ saha.ad }}{% endblock %}
+
+{% block icerik %}
+<h1>{{ saha.ad }}</h1>
+<div class="kart">
+  <p>Spor türü: {{ saha.spor_turu }}</p>
+  <p>Saatlik ücret: {{ saha.saatlik_ucret }} TL</p>
+  <p>Çalışma saatleri: {{ saha.acilis_saati }}:00 - {{ saha.kapanis_saati }}:00</p>
+  <p>Durum: {% if saha.aktif %}Aktif{% else %}Pasif{% endif %}</p>
+</div>
+<form method="post" action="{{ url_for('saha_api.web_saha_sil', saha_id=saha.id) }}">
+  <button type="submit">Sil</button>
+</form>
+<p><a href="{{ url_for('saha_api.web_ana_sayfa') }}">Sahalara dön</a></p>
+{% endblock %}

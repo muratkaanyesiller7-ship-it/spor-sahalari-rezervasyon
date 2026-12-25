@@ -55,6 +55,20 @@ class VeriDeposu:
         aranan = spor_turu.strip().lower()
         return [(sid, saha) for sid, saha in kayitlar if saha.spor_turu == aranan]
 
+    def saha_guncelle(self, saha_id: int, saha: Saha) -> bool:
+        """Belirtilen kimlikteki sahayı günceller, yoksa False döndürür."""
+        if saha_id not in self.sahalar:
+            return False
+        self.sahalar[saha_id] = saha
+        return True
+
+    def saha_sil(self, saha_id: int) -> bool:
+        """Belirtilen kimlikteki sahayı siler, yoksa False döndürür."""
+        if saha_id not in self.sahalar:
+            return False
+        del self.sahalar[saha_id]
+        return True
+
     def rezervasyon_ekle(self, rezervasyon: Rezervasyon) -> int:
         """Yeni bir rezervasyonu depoya ekler ve atanan kimliği döndürür."""
         rezervasyon_id = self.sonraki_rezervasyon_id
