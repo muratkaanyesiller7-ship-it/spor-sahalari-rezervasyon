@@ -34,3 +34,24 @@ nav a {
 .pasif {
   color: #b00020;
 }
+
+.hata {
+  color: #b00020;
+  font-weight: 600;
+}
+
+form p {
+  margin-bottom: 0.75rem;
+}
+
+label {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+button {
+  padding: 0.45rem 0.9rem;
+  cursor: pointer;
+}
+
