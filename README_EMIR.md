@@ -25,3 +25,8 @@ E-posta: abacimehmetemir52@gmail.com
 - **21.12.2026 (`feature/sqlite-veritabani`):**
   - Verileri kalıcı tutmak için SQLite bağlantı, tablo oluşturma ve sorgulama modülünü yazdım (`spor_rezervasyon/veritabani.py`).
   - `tmp_path` geçici veritabanı dosyalarıyla kalıcılık ve filtreleme testlerini ekledim (`tests/test_veritabani.py`).
+
+- **24.12.2026 (`feature/sqlite-entegrasyon-ve-rezervasyon-crud`):**
+  - `SqliteDeposu` katmanını `app_olustur(db_yolu=...)` ile Flask uygulamasına bağladım ve güncelleme/silme SQL metotlarını ekledim (`spor_rezervasyon/app.py`, `spor_rezervasyon/veritabani.py`, `spor_rezervasyon/depo.py`).
+  - Rezervasyon API'sine `PUT /rezervasyonlar/<id>` ve `DELETE /rezervasyonlar/<id>` uç noktalarını yazdım; güncellerken kendi saatiyle çakışma hatası vermemesini sağladım (`spor_rezervasyon/rezervasyon_api.py`).
+  - SQLite kalıcılık testleri ile PUT/DELETE API testlerini ekledim (`tests/test_veritabani.py`, `tests/test_rezervasyon_api.py`).

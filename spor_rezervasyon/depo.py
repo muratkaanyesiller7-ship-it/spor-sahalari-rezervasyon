@@ -78,6 +78,24 @@ class VeriDeposu:
             if _rezervasyon_uygun_mu(rez, saha_id, tarih)
         ]
 
+    def rezervasyon_guncelle(
+        self,
+        rezervasyon_id: int,
+        rezervasyon: Rezervasyon,
+    ) -> bool:
+        """Belirtilen kimlikteki rezervasyonu günceller, yoksa False döndürür."""
+        if rezervasyon_id not in self.rezervasyonlar:
+            return False
+        self.rezervasyonlar[rezervasyon_id] = rezervasyon
+        return True
+
+    def rezervasyon_sil(self, rezervasyon_id: int) -> bool:
+        """Belirtilen kimlikteki rezervasyonu siler, yoksa False döndürür."""
+        if rezervasyon_id not in self.rezervasyonlar:
+            return False
+        del self.rezervasyonlar[rezervasyon_id]
+        return True
+
 
 def _baslangic_kayitlarini_yukle(depo: VeriDeposu) -> None:
     """Depoya varsayılan saha ve rezervasyon kayıtlarını ekler."""

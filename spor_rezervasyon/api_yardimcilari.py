@@ -5,11 +5,14 @@ from typing import cast
 from flask import current_app, request
 
 from spor_rezervasyon.depo import VeriDeposu
+from spor_rezervasyon.veritabani import SqliteDeposu
+
+DepoTipi = VeriDeposu | SqliteDeposu
 
 
-def depoyu_al() -> VeriDeposu:
+def depoyu_al() -> DepoTipi:
     """Aktif Flask uygulamasına bağlı veri deposunu döndürür."""
-    return cast(VeriDeposu, current_app.extensions["depo"])
+    return cast(DepoTipi, current_app.extensions["depo"])
 
 
 def json_nesnesi_al() -> dict[str, object] | None:

@@ -4,6 +4,9 @@ import pytest
 from flask.testing import FlaskClient
 
 from spor_rezervasyon.app import app_olustur
+from spor_rezervasyon.depo import depo_olustur
+from spor_rezervasyon.rezervasyon import rezervasyon_olustur
+from spor_rezervasyon.saha import saha_olustur
 
 
 @pytest.fixture
@@ -270,3 +273,134 @@ def test_rezervasyon_ekle_gecersiz_veri_400_doner(
     yanit = istemci.post("/rezervasyonlar", json=govde)
     assert yanit.status_code == 400
     assert "hata" in yanit.get_json()
+
+
+def test_rezervasyon_guncelle_basarili_ve_cakismasiz(istemci: FlaskClient) -> None:
+    post_yanit = istemci.post(
+        "/rezervasyonlar",
+        json={
+            "saha_id": 2,
+            "musteri_adi": "Ali Can",
+            "tarih": "2026-12-24",
+            "baslangic_saati": 10,
+            "bitis_saati": 12,
+        },
+    )
+    rez_id = post_yanit.get_json()["id"]
+
+    put_yanit = istemci.put(
+        f"/rezervasyonlar/{rez_id}",
+        json={
+            "saha_id": 2,
+            "musteri_adi": "Ali Can Güncel",
+            "tarih": "2026-12-24",
+            "baslangic_saati": 11,
+            "bitis_saati": 13,
+        },
+    )
+    assert put_yanit.status_code == 200
+    veri = put_yanit.get_json()
+    assert veri["musteri_adi"] == "Ali Can Güncel"
+    assert veri["baslangic_saati"] == 11
+    assert veri["toplam_ucret"] == pytest.approx(1300.0)
+
+
+def test_rezervasyon_guncelle_hatalar_404_400_ve_409(istemci: FlaskClient) -> None:
+    ilk = istemci.post(
+        "/rezervasyonlar",
+        json={
+            "saha_id": 2,
+            "musteri_adi": "Birinci Müşteri",
+            "tarih": "2026-12-24",
+            "baslangic_saati": 10,
+            "bitis_saati": 12,
+        },
+    )
+    ilk_id = ilk.get_json()["id"]
+    istemci.post(
+        "/rezervasyonlar",
+        json={
+            "saha_id": 2,
+            "musteri_adi": "İkinci Müşteri",
+            "tarih": "2026-12-24",
+            "baslangic_saati": 14,
+            "bitis_saati": 16,
+        },
+    )
+
+    assert (
+        istemci.put(
+            "/rezervasyonlar/9999",
+            json={
+                "saha_id": 2,
+                "musteri_adi": "Yok",
+                "tarih": "2026-12-24",
+                "baslangic_saati": 10,
+                "bitis_saati": 12,
+            },
+        ).status_code
+        == 404
+    )
+
+    assert (
+        istemci.put(
+            f"/rezervasyonlar/{ilk_id}",
+            json={
+                "saha_id": 9999,
+                "musteri_adi": "Ali",
+                "tarih": "2026-12-24",
+                "baslangic_saati": 10,
+                "bitis_saati": 12,
+            },
+        ).status_code
+        == 404
+    )
+
+    cakisma = istemci.put(
+        f"/rezervasyonlar/{ilk_id}",
+        json={
+            "saha_id": 2,
+            "musteri_adi": "Çakışan",
+            "tarih": "2026-12-24",
+            "baslangic_saati": 15,
+            "bitis_saati": 17,
+        },
+    )
+    assert cakisma.status_code == 409
+
+    bozuk = istemci.put(
+        f"/rezervasyonlar/{ilk_id}",
+        json={"saha_id": 2, "musteri_adi": "A"},
+    )
+    assert bozuk.status_code == 400
+    assert istemci.get(f"/rezervasyonlar/{ilk_id}").get_json()["musteri_adi"] == (
+        "Birinci Müşteri"
+    )
+
+    depo = depo_olustur(baslangic_verisi=False)
+    ornek_saha = saha_olustur("Test", "futbol", 500.0)
+    ornek_rez = rezervasyon_olustur(1, ornek_saha, "Deneme", "2026-12-24", 10, 12)
+    assert depo.rezervasyon_guncelle(9999, ornek_rez) is False
+
+
+def test_rezervasyon_sil_basarili_ve_404(istemci: FlaskClient) -> None:
+    post_yanit = istemci.post(
+        "/rezervasyonlar",
+        json={
+            "saha_id": 2,
+            "musteri_adi": "Silinecek Kişi",
+            "tarih": "2026-12-24",
+            "baslangic_saati": 18,
+            "bitis_saati": 20,
+        },
+    )
+    rez_id = post_yanit.get_json()["id"]
+
+    sil_yanit = istemci.delete(f"/rezervasyonlar/{rez_id}")
+    assert sil_yanit.status_code == 200
+    assert sil_yanit.get_json() == {"mesaj": "Rezervasyon silindi."}
+    assert istemci.get(f"/rezervasyonlar/{rez_id}").status_code == 404
+
+    olmayan_sil = istemci.delete(f"/rezervasyonlar/{rez_id}")
+    assert olmayan_sil.status_code == 404
+    assert olmayan_sil.get_json() == {"hata": "Rezervasyon bulunamadı."}

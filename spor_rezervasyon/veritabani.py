@@ -209,6 +209,63 @@ class SqliteDeposu:
             satirlar = baglanti.execute(sorgu, parametreler).fetchall()
         return [_satirdan_rezervasyon(satir) for satir in satirlar]
 
+    def saha_guncelle(self, saha_id: int, saha: Saha) -> bool:
+        """Belirtilen kimlikteki sahayı SQLite üzerinde günceller."""
+        with _baglanti_yonet(self.db_yolu) as baglanti:
+            imlec = baglanti.execute(
+                "UPDATE sahalar SET ad = ?, spor_turu = ?, saatlik_ucret = ?, "
+                "acilis_saati = ?, kapanis_saati = ?, aktif = ? WHERE id = ?",
+                (
+                    saha.ad,
+                    saha.spor_turu,
+                    saha.saatlik_ucret,
+                    saha.acilis_saati,
+                    saha.kapanis_saati,
+                    int(saha.aktif),
+                    saha_id,
+                ),
+            )
+        return imlec.rowcount > 0
+
+    def saha_sil(self, saha_id: int) -> bool:
+        """Belirtilen sahayı ve bağlı rezervasyonlarını SQLite'tan siler."""
+        with _baglanti_yonet(self.db_yolu) as baglanti:
+            baglanti.execute("DELETE FROM rezervasyonlar WHERE saha_id = ?", (saha_id,))
+            imlec = baglanti.execute("DELETE FROM sahalar WHERE id = ?", (saha_id,))
+        return imlec.rowcount > 0
+
+    def rezervasyon_guncelle(
+        self,
+        rezervasyon_id: int,
+        rezervasyon: Rezervasyon,
+    ) -> bool:
+        """Belirtilen kimlikteki rezervasyonu SQLite üzerinde günceller."""
+        with _baglanti_yonet(self.db_yolu) as baglanti:
+            imlec = baglanti.execute(
+                "UPDATE rezervasyonlar SET saha_id = ?, musteri_adi = ?, tarih = ?, "
+                "baslangic_saati = ?, bitis_saati = ?, toplam_ucret = ?, durum = ? "
+                "WHERE id = ?",
+                (
+                    rezervasyon.saha_id,
+                    rezervasyon.musteri_adi,
+                    rezervasyon.tarih,
+                    rezervasyon.baslangic_saati,
+                    rezervasyon.bitis_saati,
+                    rezervasyon.toplam_ucret,
+                    rezervasyon.durum,
+                    rezervasyon_id,
+                ),
+            )
+        return imlec.rowcount > 0
+
+    def rezervasyon_sil(self, rezervasyon_id: int) -> bool:
+        """Belirtilen kimlikteki rezervasyonu SQLite'tan siler."""
+        with _baglanti_yonet(self.db_yolu) as baglanti:
+            imlec = baglanti.execute(
+                "DELETE FROM rezervasyonlar WHERE id = ?", (rezervasyon_id,)
+            )
+        return imlec.rowcount > 0
+
 
 def _rezervasyon_filtre_sql(
     saha_id: int | None,

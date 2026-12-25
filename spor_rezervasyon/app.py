@@ -9,6 +9,7 @@ from flask.typing import ResponseReturnValue
 from spor_rezervasyon.depo import depo_olustur
 from spor_rezervasyon.rezervasyon_api import rezervasyon_bp
 from spor_rezervasyon.saha_api import saha_bp
+from spor_rezervasyon.veritabani import sqlite_depo_olustur
 
 
 def ana_sayfa_api() -> ResponseReturnValue:
@@ -26,13 +27,21 @@ def _metot_izinsiz_hatasi(_hata: Exception) -> ResponseReturnValue:
     return {"hata": "Bu adres için HTTP metodu desteklenmiyor."}, 405
 
 
-def app_olustur(baslangic_verisi: bool = True) -> Flask:
+def app_olustur(
+    baslangic_verisi: bool = True,
+    db_yolu: str | None = None,
+) -> Flask:
     """Flask uygulamasını yapılandırır ve Blueprint'leri kaydeder."""
     uygulama = Flask(__name__)
     json_saglayici = cast(DefaultJSONProvider, uygulama.json)
     json_saglayici.ensure_ascii = False
     json_saglayici.sort_keys = False
-    uygulama.extensions["depo"] = depo_olustur(baslangic_verisi=baslangic_verisi)
+    uygulama.config["VERITABANI"] = db_yolu
+    uygulama.extensions["depo"] = (
+        sqlite_depo_olustur(db_yolu, baslangic_verisi=baslangic_verisi)
+        if db_yolu is not None
+        else depo_olustur(baslangic_verisi=baslangic_verisi)
+    )
     uygulama.add_url_rule("/", endpoint="ana_sayfa", view_func=ana_sayfa_api)
     uygulama.register_blueprint(saha_bp)
     uygulama.register_blueprint(rezervasyon_bp)
@@ -44,4 +53,4 @@ def app_olustur(baslangic_verisi: bool = True) -> Flask:
 app = app_olustur()
 
 if __name__ == "__main__":  # pragma: no cover
-    app.run(debug=True)
+    app_olustur(db_yolu="spor_rezervasyon.db").run(debug=True)
