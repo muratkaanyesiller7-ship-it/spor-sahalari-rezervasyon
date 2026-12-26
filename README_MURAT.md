@@ -37,3 +37,8 @@ E-posta: muratkaanyesiller7@gmail.com
   - Playwright 101 ile gerçek Chromium tarayıcısında çalışan uçtan uca (E2E) saha testlerini yazdım (`tests/test_tarayici_saha.py`).
   - Ana sayfa, menü geçişleri, form doldurup saha ekleme, hatalı formda değer koruma ve `Sil` düğmesi akışlarını `expect` ile doğruladım.
   - CI içinde tarayıcı testlerinin çalışabilmesi için `requirements.txt` içine `playwright==1.66.0` ve `.github/workflows/ci.yml` içine Chromium kurulum adımını ekledim.
+
+- **26.12.2026 (`feature/playwright-saha-detay-ve-hata-e2e`):**
+  - Saha detay sayfasına geçiş, `"Sahalara dön"` bağlantısı ve olmayan saha için `404` HTML sayfası akışlarını gerçek tarayıcıda test ettim (`tests/test_tarayici_saha.py`).
+  - `codegen` tarzı `get_by_role("textbox", ...)` seçicileriyle çalışma saatleri girilerek saha ekleme, hatalı açılış/kapanış saatinde hata mesajıyla birlikte tüm alanların korunması ve boş liste mesajını doğruladım.
+  - SQLite veritabanlı canlı sunucu üzerinde saha ekleme, listeden detaya geçme ve silme kalıcılık akışını uçtan uca test ettim.
