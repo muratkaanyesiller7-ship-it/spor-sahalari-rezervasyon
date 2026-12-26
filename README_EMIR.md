@@ -35,3 +35,8 @@ E-posta: abacimehmetemir52@gmail.com
   - Tarayıcıdan rezervasyon listesi görmek, yeni rezervasyon eklemek ve iptal etmek için `rezervasyonlar.html` ve `rezervasyon_yeni.html` sayfalarını ekledim (`spor_rezervasyon/templates/`, `spor_rezervasyon/rezervasyon_api.py`).
   - Flask test istemcisiyle rezervasyon form, çakışma (409), XSS kaçışlama ve silme testlerini yazdım (`tests/test_rezervasyon_web.py`).
   - Playwright 101 ile SQLite veritabanlı canlı sunucu üzerinde gerçek Chromium tarayıcı E2E testlerini ekledim (`tests/test_tarayici_rezervasyon.py`).
+
+- **26.12.2026 (`feature/playwright-rezervasyon-sinir-ve-akis-e2e`):**
+  - Boş rezervasyon listesi mesajını, formdan menü bağlantılarıyla geri dönüşü ve saatlik ücrete göre toplam tutar hesaplamasını gerçek tarayıcıda doğruladım (`tests/test_tarayici_rezervasyon.py`).
+  - Geçersiz takvim tarihi ve saha çalışma saatleri dışında kalan rezervasyon denemelerinde hata mesajlarının görünmesini ve seçili saha dahil tüm form girdilerinin korunmasını test ettim.
+  - Tarayıcıdan yeni saha ekleyip hemen o sahaya rezervasyon oluşturma uçtan uca akışını ve `<script>` XSS metninin güvenli şekilde metin olarak görüntülenmesini Playwright ile doğruladım.
