@@ -27,3 +27,7 @@ E-posta: muratkaanyesiller7@gmail.com
 - **21.12.2026 (`feature/web-saha-sayfalari`):**
   - Tarayıcıda sahaları listelemek ve detaylarını görmek için `base.html` şablon kalıtımıyla Jinja2 HTML sayfalarını ve `static/stil.css` dosyasını ekledim (`spor_rezervasyon/templates/`, `spor_rezervasyon/static/`, `spor_rezervasyon/saha_api.py`).
   - Sayfa testleri, `404` HTML sayfası testi ve `<script>` XSS kaçışlama testini yazdım (`tests/test_web_sayfalari.py`).
+
+- **27.12.2026 (`feature/saha-crud-ve-form`):**
+  - `/sahalar/<id>` için `PUT` (güncelleme) ve `DELETE` (silme) uç noktalarını ekledim (`spor_rezervasyon/saha_api.py`, `tests/test_saha_api.py`).
+  - Tarayıcıdan yeni saha eklemek için HTML form sayfasını (`/web/sahalar/yeni`) ve 302 yönlendirme / 400 hata testlerini yazdım (`spor_rezervasyon/templates/yeni_saha.html`, `tests/test_web_sayfalari.py`).

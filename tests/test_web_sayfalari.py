@@ -74,3 +74,75 @@ def test_web_pasif_saha_etiketi_gorunur(istemci: FlaskClient) -> None:
     detay_html = istemci.get(f"/web/sahalar/{saha_id}").get_data(as_text=True)
     assert "[Pasif]" in liste_html
     assert "Durum: Pasif" in detay_html
+
+
+def test_web_yeni_saha_form_sayfasi(istemci: FlaskClient) -> None:
+    yanit = istemci.get("/web/sahalar/yeni")
+    assert yanit.status_code == 200
+    html = yanit.get_data(as_text=True)
+    assert '<input name="ad"' in html
+    assert "+ Yeni Saha Ekle" in istemci.get("/web").get_data(as_text=True)
+
+
+def test_web_formla_saha_ekle_yonlendirir(istemci: FlaskClient) -> None:
+    form = {
+        "ad": "Mahalle Voleybol Sahası",
+        "spor_turu": "voleybol",
+        "saatlik_ucret": "480",
+        "acilis_saati": "9",
+        "kapanis_saati": "22",
+    }
+    yanit = istemci.post("/web/sahalar/yeni", data=form)
+    assert yanit.status_code == 302
+    assert yanit.headers["Location"].startswith("/web/sahalar/")
+
+    takip = istemci.post("/web/sahalar/yeni", data=form, follow_redirects=True)
+    assert takip.status_code == 200
+    assert "<h1>Mahalle Voleybol Sahası</h1>" in takip.get_data(as_text=True)
+
+
+@pytest.mark.parametrize(
+    ("form", "beklenen_hata"),
+    [
+        (
+            {
+                "ad": "A",
+                "spor_turu": "futbol",
+                "saatlik_ucret": "500",
+                "acilis_saati": "8",
+                "kapanis_saati": "23",
+            },
+            "3 ile 60",
+        ),
+        (
+            {
+                "ad": "Geçerli Saha",
+                "spor_turu": "futbol",
+                "saatlik_ucret": "abc",
+                "acilis_saati": "8",
+                "kapanis_saati": "23",
+            },
+            "sayı olmalıdır",
+        ),
+        (
+            {
+                "ad": "Geçerli Saha",
+                "spor_turu": "futbol",
+                "saatlik_ucret": "500",
+                "acilis_saati": "sekiz",
+                "kapanis_saati": "23",
+            },
+            "tam sayı olmalıdır",
+        ),
+    ],
+)
+def test_web_form_hatali_veride_400_ve_degeri_korur(
+    istemci: FlaskClient,
+    form: dict[str, str],
+    beklenen_hata: str,
+) -> None:
+    yanit = istemci.post("/web/sahalar/yeni", data=form)
+    assert yanit.status_code == 400
+    html = yanit.get_data(as_text=True)
+    assert beklenen_hata in html
+    assert form["ad"] in html

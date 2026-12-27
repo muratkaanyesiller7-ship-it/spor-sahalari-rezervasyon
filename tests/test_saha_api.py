@@ -189,3 +189,50 @@ def test_saha_ekle_gecersiz_veri_400_doner(
     yanit = istemci.post("/sahalar", json=govde)
     assert yanit.status_code == 400
     assert "hata" in yanit.get_json()
+
+
+def test_saha_guncelle_put_basarili_ve_hatalar(istemci: FlaskClient) -> None:
+    guncel = istemci.put(
+        "/sahalar/2",
+        json={
+            "ad": "Yenilenmiş Basketbol Salonu",
+            "spor_turu": "basketbol",
+            "saatlik_ucret": 720.0,
+            "acilis_saati": 8,
+            "kapanis_saati": 23,
+            "aktif": False,
+        },
+    )
+    assert guncel.status_code == 200
+    veri = guncel.get_json()
+    assert veri["ad"] == "Yenilenmiş Basketbol Salonu"
+    assert veri["aktif"] is False
+
+    olmayan = istemci.put(
+        "/sahalar/999",
+        json={"ad": "Olmayan", "spor_turu": "tenis", "saatlik_ucret": 300},
+    )
+    assert olmayan.status_code == 404
+
+    bozuk_json = istemci.put("/sahalar/2", data="metin", content_type="text/plain")
+    assert bozuk_json.status_code == 400
+
+    hatali_veri = istemci.put(
+        "/sahalar/2",
+        json={"ad": "ab", "spor_turu": "tenis", "saatlik_ucret": 300},
+    )
+    assert hatali_veri.status_code == 400
+
+
+def test_saha_sil_delete_basarili_ve_hatalar(istemci: FlaskClient) -> None:
+    silinen = istemci.delete("/sahalar/3")
+    assert silinen.status_code == 200
+    assert silinen.get_json() == {"silindi": 3}
+    assert istemci.get("/sahalar/3").status_code == 404
+
+    olmayan = istemci.delete("/sahalar/999")
+    assert olmayan.status_code == 404
+
+    cakisan = istemci.delete("/sahalar/1")
+    assert cakisan.status_code == 409
+    assert "Aktif rezervasyonu" in cakisan.get_json()["hata"]
