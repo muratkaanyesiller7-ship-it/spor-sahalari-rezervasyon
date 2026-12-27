@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block baslik %}Yeni Rezervasyon{% endblock %}
+
+{% block icerik %}
+<h1>Yeni Rezervasyon</h1>
+{% if hata %}
+<p class="hata">{{ hata }}</p>
+{% endif %}
+<form method="post" action="{{ url_for('rezervasyon_api.web_yeni_rezervasyon_kaydet') }}">
+  <p>
+    <label>Saha
+      <select name="saha_id">
+        {% for sid, saha in sahalar %}
+        <option value="{{ sid }}" {% if form.get('saha_id') == (sid|string) %}selected{% endif %}>
+          {{ saha.ad }} ({{ saha.saatlik_ucret }} TL/saat)
+        </option>
+        {% endfor %}
+      </select>
+    </label>
+  </p>
+  <p>
+    <label>Müşteri Adı
+      <input name="musteri_adi" value="{{ form.get('musteri_adi', '') }}">
+    </label>
+  </p>
+  <p>
+    <label>Tarih (YYYY-AA-GG)
+      <input name="tarih" value="{{ form.get('tarih', '') }}">
+    </label>
+  </p>
+  <p>
+    <label>Başlangıç Saati
+      <input name="baslangic_saati" value="{{ form.get('baslangic_saati', '') }}">
+    </label>
+  </p>
+  <p>
+    <label>Bitiş Saati
+      <input name="bitis_saati" value="{{ form.get('bitis_saati', '') }}">
+    </label>
+  </p>
+  <button type="submit">Rezervasyon Oluştur</button>
+</form>
+<p><a href="{{ url_for('rezervasyon_api.web_rezervasyonlar_sayfasi') }}">Rezervasyonlara dön</a></p>
+{% endblock %}

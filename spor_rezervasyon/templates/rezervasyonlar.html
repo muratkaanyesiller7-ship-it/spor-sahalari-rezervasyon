@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block baslik %}Rezervasyonlar{% endblock %}
+
+{% block icerik %}
+<h1>Rezervasyonlar</h1>
+<p>
+  <a href="{{ url_for('rezervasyon_api.web_yeni_rezervasyon_formu') }}">+ Yeni Rezervasyon</a>
+</p>
+<ul>
+  {% for rez in rezervasyonlar %}
+  <li class="kart">
+    <strong>{{ rez.musteri_adi }}</strong> —
+    {{ saha_adlari.get(rez.saha_id, 'Saha #' ~ rez.saha_id) }}
+    ({{ rez.tarih }}, {{ rez.baslangic_saati }}:00 - {{ rez.bitis_saati }}:00)
+    — {{ rez.toplam_ucret }} TL
+    {% if rez.durum == 'iptal' %}
+      <span class="pasif">[İptal]</span>
+    {% else %}
+      <span class="etiket">[Onaylı]</span>
+    {% endif %}
+  </li>
+  {% else %}
+  <li>Henüz rezervasyon yok.</li>
+  {% endfor %}
+</ul>
+{% endblock %}
