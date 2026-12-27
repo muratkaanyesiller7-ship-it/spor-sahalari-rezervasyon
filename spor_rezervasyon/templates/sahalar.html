@@ -4,6 +4,7 @@
 
 {% block icerik %}
 <h1>Spor Sahaları</h1>
+<p><a href="{{ url_for('saha_api.web_yeni_saha_formu') }}">+ Yeni Saha Ekle</a></p>
 <ul>
   {% for saha in sahalar %}
   <li class="kart">
