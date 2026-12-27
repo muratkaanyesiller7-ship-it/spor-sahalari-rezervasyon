@@ -25,3 +25,7 @@ E-posta: abacimehmetemir52@gmail.com
 - **21.12.2026 (`feature/sqlite-veritabani`):**
   - Verileri kalıcı tutmak için SQLite bağlantı, tablo oluşturma ve sorgulama modülünü yazdım (`spor_rezervasyon/veritabani.py`).
   - `tmp_path` geçici veritabanı dosyalarıyla kalıcılık ve filtreleme testlerini ekledim (`tests/test_veritabani.py`).
+
+- **27.12.2026 (`feature/rezervasyon-crud-ve-web`):**
+  - `/rezervasyonlar/<id>` için `PUT` (saat güncelleme) ve `DELETE` (iptal etme) uç noktalarını ve testlerini ekledim (`spor_rezervasyon/rezervasyon_api.py`, `tests/test_rezervasyon_api.py`).
+  - Rezervasyon listeleme ve yeni rezervasyon HTML formu sayfalarını (`/web/rezervasyonlar`, `/web/rezervasyonlar/yeni`) ve form/XSS testlerini yazdım (`spor_rezervasyon/templates/`, `tests/test_rezervasyon_web.py`).

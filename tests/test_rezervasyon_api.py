@@ -270,3 +270,75 @@ def test_rezervasyon_ekle_gecersiz_veri_400_doner(
     yanit = istemci.post("/rezervasyonlar", json=govde)
     assert yanit.status_code == 400
     assert "hata" in yanit.get_json()
+
+
+def test_rezervasyon_guncelle_put_basarili_ve_hatalar(istemci: FlaskClient) -> None:
+    ikinci = istemci.post(
+        "/rezervasyonlar",
+        json={
+            "saha_id": 1,
+            "musteri_adi": "Ali Can",
+            "tarih": "2026-12-20",
+            "baslangic_saati": 14,
+            "bitis_saati": 16,
+        },
+    )
+    assert ikinci.status_code == 201
+
+    guncel = istemci.put(
+        "/rezervasyonlar/1",
+        json={
+            "saha_id": 1,
+            "musteri_adi": "Ahmet Yılmaz",
+            "tarih": "2026-12-20",
+            "baslangic_saati": 19,
+            "bitis_saati": 22,
+        },
+    )
+    assert guncel.status_code == 200
+    assert guncel.get_json()["toplam_ucret"] == pytest.approx(2400.0)
+
+    olmayan = istemci.put(
+        "/rezervasyonlar/999",
+        json={
+            "saha_id": 1,
+            "musteri_adi": "Ali",
+            "tarih": "2026-12-20",
+            "baslangic_saati": 10,
+            "bitis_saati": 12,
+        },
+    )
+    assert olmayan.status_code == 404
+
+    cakisan = istemci.put(
+        "/rezervasyonlar/1",
+        json={
+            "saha_id": 1,
+            "musteri_adi": "Ahmet Yılmaz",
+            "tarih": "2026-12-20",
+            "baslangic_saati": 14,
+            "bitis_saati": 16,
+        },
+    )
+    assert cakisan.status_code == 409
+
+
+def test_rezervasyon_iptal_delete_saati_bosaltir(istemci: FlaskClient) -> None:
+    iptal = istemci.delete("/rezervasyonlar/1")
+    assert iptal.status_code == 200
+    assert iptal.get_json() == {"iptal_edildi": 1, "durum": "iptal"}
+
+    olmayan = istemci.delete("/rezervasyonlar/999")
+    assert olmayan.status_code == 404
+
+    yeni = istemci.post(
+        "/rezervasyonlar",
+        json={
+            "saha_id": 1,
+            "musteri_adi": "Yeni Müşteri",
+            "tarih": "2026-12-20",
+            "baslangic_saati": 18,
+            "bitis_saati": 20,
+        },
+    )
+    assert yeni.status_code == 201

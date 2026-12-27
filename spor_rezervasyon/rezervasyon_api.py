@@ -1,6 +1,9 @@
 """Rezervasyonlar için Flask JSON API uç noktaları."""
 
-from flask import Blueprint, request
+from collections.abc import Mapping
+from dataclasses import replace
+
+from flask import Blueprint, redirect, render_template, request, url_for
 from flask.typing import ResponseReturnValue
 
 from spor_rezervasyon.api_yardimcilari import (
@@ -55,9 +58,14 @@ def _istekten_rezervasyon_uret(
     veri: dict[str, object],
     saha_id: int,
     saha: Saha,
+    haric_id: int | None = None,
 ) -> Rezervasyon:
     """İstek sözlüğünden alanları okuyup iş kurallarıyla rezervasyon oluşturur."""
-    mevcutlar = [rez for _, rez in depo.rezervasyonlari_listele(saha_id=saha_id)]
+    mevcutlar = [
+        rez
+        for rid, rez in depo.rezervasyonlari_listele(saha_id=saha_id)
+        if rid != haric_id
+    ]
     return rezervasyon_olustur(
         saha_id=saha_id,
         saha=saha,
@@ -65,6 +73,58 @@ def _istekten_rezervasyon_uret(
         tarih=zorunlu_metin_al(veri, "tarih"),
         baslangic_saati=tam_sayi_al(veri, "baslangic_saati"),
         bitis_saati=tam_sayi_al(veri, "bitis_saati"),
+        mevcutlar=mevcutlar,
+    )
+
+
+def _istekten_guncelle_veya_ekle(
+    depo: VeriDeposu,
+    haric_id: int | None = None,
+) -> tuple[Rezervasyon | None, ResponseReturnValue | None]:
+    """JSON isteğinden rezervasyon üretir veya uygun HTTP hata yanıtı döndürür."""
+    veri = json_nesnesi_al()
+    if veri is None:
+        return None, ({"hata": "Geçerli bir JSON nesnesi gönderilmelidir."}, 400)
+    try:
+        saha_id = tam_sayi_al(veri, "saha_id")
+    except ValueError as hata:
+        return None, ({"hata": str(hata)}, 400)
+    saha = depo.saha_getir(saha_id)
+    if saha is None:
+        return None, ({"hata": "Belirtilen saha bulunamadı."}, 404)
+    try:
+        rez = _istekten_rezervasyon_uret(depo, veri, saha_id, saha, haric_id)
+    except ValueError as hata:
+        mesaj = str(hata)
+        return None, ({"hata": mesaj}, _hata_durum_kodu(mesaj))
+    return rez, None
+
+
+def _form_tam_sayi(deger: str, alan: str) -> int:
+    """Form alanını tam sayıya çevirir."""
+    try:
+        return int(deger.strip())
+    except ValueError as hata:
+        raise ValueError(f"{alan} tam sayı olmalıdır.") from hata
+
+
+def _formdan_rezervasyon_olustur(
+    depo: VeriDeposu,
+    form: Mapping[str, str],
+) -> Rezervasyon:
+    """HTML form alanlarından rezervasyon oluşturur."""
+    saha_id = _form_tam_sayi(form.get("saha_id", ""), "saha_id")
+    saha = depo.saha_getir(saha_id)
+    if saha is None:
+        raise LookupError("Belirtilen saha bulunamadı.")
+    mevcutlar = [rez for _, rez in depo.rezervasyonlari_listele(saha_id=saha_id)]
+    return rezervasyon_olustur(
+        saha_id=saha_id,
+        saha=saha,
+        musteri_adi=form.get("musteri_adi", ""),
+        tarih=form.get("tarih", ""),
+        baslangic_saati=_form_tam_sayi(form.get("baslangic_saati", ""), "baslangic"),
+        bitis_saati=_form_tam_sayi(form.get("bitis_saati", ""), "bitis"),
         mevcutlar=mevcutlar,
     )
 
@@ -106,21 +166,95 @@ def rezervasyon_getir_api(rezervasyon_id: int) -> ResponseReturnValue:
 @rezervasyon_bp.post("/rezervasyonlar")
 def rezervasyon_ekle_api() -> ResponseReturnValue:
     """JSON isteğiyle yeni bir rezervasyon oluşturur."""
-    veri = json_nesnesi_al()
-    if veri is None:
-        return {"hata": "Geçerli bir JSON nesnesi gönderilmelidir."}, 400
-    try:
-        saha_id = tam_sayi_al(veri, "saha_id")
-    except ValueError as hata:
-        return {"hata": str(hata)}, 400
     depo = depoyu_al()
-    saha = depo.saha_getir(saha_id)
-    if saha is None:
-        return {"hata": "Belirtilen saha bulunamadı."}, 404
-    try:
-        yeni_rez = _istekten_rezervasyon_uret(depo, veri, saha_id, saha)
-    except ValueError as hata:
-        mesaj = str(hata)
-        return {"hata": mesaj}, _hata_durum_kodu(mesaj)
+    yeni_rez, hata_yaniti = _istekten_guncelle_veya_ekle(depo)
+    if hata_yaniti is not None:
+        return hata_yaniti
+    assert yeni_rez is not None
     yeni_id = depo.rezervasyon_ekle(yeni_rez)
     return rezervasyon_sozluge_cevir(yeni_rez, yeni_id), 201
+
+
+@rezervasyon_bp.put("/rezervasyonlar/<int:rezervasyon_id>")
+def rezervasyon_guncelle_api(rezervasyon_id: int) -> ResponseReturnValue:
+    """Var olan bir rezervasyonu çakışma kontrolüyle günceller."""
+    depo = depoyu_al()
+    if depo.rezervasyon_getir(rezervasyon_id) is None:
+        return {"hata": "Rezervasyon bulunamadı."}, 404
+    guncel_rez, hata_yaniti = _istekten_guncelle_veya_ekle(
+        depo, haric_id=rezervasyon_id
+    )
+    if hata_yaniti is not None:
+        return hata_yaniti
+    assert guncel_rez is not None
+    depo.rezervasyonlar[rezervasyon_id] = guncel_rez
+    return rezervasyon_sozluge_cevir(guncel_rez, rezervasyon_id), 200
+
+
+@rezervasyon_bp.delete("/rezervasyonlar/<int:rezervasyon_id>")
+def rezervasyon_iptal_api(rezervasyon_id: int) -> ResponseReturnValue:
+    """Belirtilen rezervasyonu iptal durumuna alır."""
+    depo = depoyu_al()
+    mevcut = depo.rezervasyon_getir(rezervasyon_id)
+    if mevcut is None:
+        return {"hata": "Rezervasyon bulunamadı."}, 404
+    depo.rezervasyonlar[rezervasyon_id] = replace(mevcut, durum="iptal")
+    return {"iptal_edildi": rezervasyon_id, "durum": "iptal"}, 200
+
+
+@rezervasyon_bp.get("/web/rezervasyonlar")
+def web_rezervasyonlar_sayfasi() -> ResponseReturnValue:
+    """Rezervasyonları tarayıcı için HTML sayfasında listeler."""
+    depo = depoyu_al()
+    saha_adlari = {sid: saha.ad for sid, saha in depo.sahalari_listele()}
+    kayitlar = [
+        rezervasyon_sozluge_cevir(rez, rid)
+        for rid, rez in depo.rezervasyonlari_listele()
+    ]
+    return (
+        render_template(
+            "rezervasyonlar.html",
+            rezervasyonlar=kayitlar,
+            saha_adlari=saha_adlari,
+        ),
+        200,
+    )
+
+
+@rezervasyon_bp.get("/web/rezervasyonlar/yeni")
+def web_yeni_rezervasyon_formu() -> ResponseReturnValue:
+    """Yeni rezervasyon oluşturma HTML formunu gösterir."""
+    sahalar = depoyu_al().sahalari_listele()
+    return render_template("yeni_rezervasyon.html", sahalar=sahalar, form={}), 200
+
+
+@rezervasyon_bp.post("/web/rezervasyonlar/yeni")
+def web_yeni_rezervasyon_kaydet() -> ResponseReturnValue:
+    """HTML formundan gelen rezervasyonu doğrular ve kaydeder."""
+    depo = depoyu_al()
+    sahalar = depo.sahalari_listele()
+    try:
+        yeni_rez = _formdan_rezervasyon_olustur(depo, request.form)
+    except LookupError as hata:
+        return (
+            render_template(
+                "yeni_rezervasyon.html",
+                sahalar=sahalar,
+                hata=str(hata),
+                form=request.form,
+            ),
+            404,
+        )
+    except ValueError as hata:
+        mesaj = str(hata)
+        return (
+            render_template(
+                "yeni_rezervasyon.html",
+                sahalar=sahalar,
+                hata=mesaj,
+                form=request.form,
+            ),
+            _hata_durum_kodu(mesaj),
+        )
+    depo.rezervasyon_ekle(yeni_rez)
+    return redirect(url_for("rezervasyon_api.web_rezervasyonlar_sayfasi"))
