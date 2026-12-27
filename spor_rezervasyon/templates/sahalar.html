@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block baslik %}Spor Sahaları{% endblock %}
+
+{% block icerik %}
+<h1>Spor Sahaları</h1>
+<ul>
+  {% for saha in sahalar %}
+  <li class="kart">
+    <a href="{{ url_for('saha_api.web_saha_detay', saha_id=saha.id) }}">{{ saha.ad }}</a>
+    — {{ saha.spor_turu }} ({{ saha.saatlik_ucret }} TL/saat)
+    {% if saha.aktif %}
+      <span class="etiket">[Aktif]</span>
+    {% else %}
+      <span class="pasif">[Pasif]</span>
+    {% endif %}
+  </li>
+  {% else %}
+  <li>Henüz kayıtlı saha yok.</li>
+  {% endfor %}
+</ul>
+{% endblock %}
