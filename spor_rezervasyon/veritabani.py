@@ -182,6 +182,30 @@ class SqliteDeposu:
                 ).fetchall()
         return [_satirdan_saha(satir) for satir in satirlar]
 
+    def saha_guncelle(self, saha_id: int, guncel_saha: Saha) -> bool:
+        """Var olan saha kaydını veritabanında günceller."""
+        with _baglanti_yonet(self.db_yolu) as baglanti:
+            imlec = baglanti.execute(
+                "UPDATE sahalar SET ad = ?, spor_turu = ?, saatlik_ucret = ?, "
+                "acilis_saati = ?, kapanis_saati = ?, aktif = ? WHERE id = ?",
+                (
+                    guncel_saha.ad,
+                    guncel_saha.spor_turu,
+                    guncel_saha.saatlik_ucret,
+                    guncel_saha.acilis_saati,
+                    guncel_saha.kapanis_saati,
+                    int(guncel_saha.aktif),
+                    saha_id,
+                ),
+            )
+            return imlec.rowcount > 0
+
+    def saha_sil(self, saha_id: int) -> bool:
+        """Belirtilen sahayı veritabanından siler."""
+        with _baglanti_yonet(self.db_yolu) as baglanti:
+            imlec = baglanti.execute("DELETE FROM sahalar WHERE id = ?", (saha_id,))
+            return imlec.rowcount > 0
+
     def rezervasyon_ekle(self, rezervasyon: Rezervasyon) -> int:
         """Yeni rezervasyonu veritabanına kaydeder ve kimliğini döndürür."""
         with _baglanti_yonet(self.db_yolu) as baglanti:
@@ -208,6 +232,39 @@ class SqliteDeposu:
         with _baglanti_yonet(self.db_yolu) as baglanti:
             satirlar = baglanti.execute(sorgu, parametreler).fetchall()
         return [_satirdan_rezervasyon(satir) for satir in satirlar]
+
+    def rezervasyon_guncelle(
+        self,
+        rezervasyon_id: int,
+        guncel_rez: Rezervasyon,
+    ) -> bool:
+        """Var olan rezervasyon kaydını veritabanında günceller."""
+        with _baglanti_yonet(self.db_yolu) as baglanti:
+            imlec = baglanti.execute(
+                "UPDATE rezervasyonlar SET saha_id = ?, musteri_adi = ?, tarih = ?, "
+                "baslangic_saati = ?, bitis_saati = ?, toplam_ucret = ?, durum = ? "
+                "WHERE id = ?",
+                (
+                    guncel_rez.saha_id,
+                    guncel_rez.musteri_adi,
+                    guncel_rez.tarih,
+                    guncel_rez.baslangic_saati,
+                    guncel_rez.bitis_saati,
+                    guncel_rez.toplam_ucret,
+                    guncel_rez.durum,
+                    rezervasyon_id,
+                ),
+            )
+            return imlec.rowcount > 0
+
+    def rezervasyon_iptal(self, rezervasyon_id: int) -> bool:
+        """Belirtilen rezervasyonu veritabanında iptal durumuna alır."""
+        with _baglanti_yonet(self.db_yolu) as baglanti:
+            imlec = baglanti.execute(
+                "UPDATE rezervasyonlar SET durum = 'iptal' WHERE id = ?",
+                (rezervasyon_id,),
+            )
+            return imlec.rowcount > 0
 
 
 def _rezervasyon_filtre_sql(

@@ -7,6 +7,21 @@
 <p>
   <a href="{{ url_for('rezervasyon_api.web_yeni_rezervasyon_formu') }}">+ Yeni Rezervasyon</a>
 </p>
+{% if hata %}
+<p class="hata">{{ hata }}</p>
+{% endif %}
+<form method="get" action="{{ url_for('rezervasyon_api.web_rezervasyonlar_sayfasi') }}">
+  <p>
+    <label>Tarih Filtresi
+      <input name="tarih" value="{{ tarih }}">
+    </label>
+    <label>Müşteri Ara
+      <input name="musteri" value="{{ musteri }}">
+    </label>
+    <button type="submit">Filtrele</button>
+    <a href="{{ url_for('rezervasyon_api.web_rezervasyonlar_sayfasi') }}">Temizle</a>
+  </p>
+</form>
 <ul>
   {% for rez in rezervasyonlar %}
   <li class="kart">
@@ -18,6 +33,11 @@
       <span class="pasif">[İptal]</span>
     {% else %}
       <span class="etiket">[Onaylı]</span>
+      <form method="post"
+            action="{{ url_for('rezervasyon_api.web_rezervasyon_iptal', rezervasyon_id=rez.id) }}"
+            class="satir-ici-form">
+        <button type="submit" class="sil-dugmesi">İptal Et</button>
+      </form>
     {% endif %}
   </li>
   {% else %}

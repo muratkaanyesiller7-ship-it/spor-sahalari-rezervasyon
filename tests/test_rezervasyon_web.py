@@ -16,7 +16,7 @@ def test_web_rezervasyonlar_listesi_ve_bos_durum(istemci: FlaskClient) -> None:
     yanit = istemci.get("/web/rezervasyonlar")
     assert yanit.status_code == 200
     html = yanit.get_data(as_text=True)
-    assert "Ahmet Yılmaz" in html
+    assert "Emir Abacı" in html
     assert "Merkez Halı Saha" in html
     assert "+ Yeni Rezervasyon" in html
 
@@ -111,3 +111,25 @@ def test_web_rezervasyon_musteri_adinda_html_kacislanir(
     assert "<script>" not in html
     assert "&lt;script&gt;" in html
     assert "[İptal]" in html
+
+
+def test_web_rezervasyon_filtreleri_ve_iptal_formu(istemci: FlaskClient) -> None:
+    tarihli = istemci.get("/web/rezervasyonlar?tarih=2026-12-20&musteri=Emir")
+    assert tarihli.status_code == 200
+    assert "Emir Abacı" in tarihli.get_data(as_text=True)
+
+    bos = istemci.get("/web/rezervasyonlar?musteri=OlmayanMusteri")
+    assert bos.status_code == 200
+    assert "Henüz rezervasyon yok." in bos.get_data(as_text=True)
+
+    hatali = istemci.get("/web/rezervasyonlar?tarih=20-12-2026")
+    assert hatali.status_code == 400
+    assert "Geçersiz takvim tarihi girildi." in hatali.get_data(as_text=True)
+
+    iptal = istemci.post("/web/rezervasyonlar/1/iptal")
+    assert iptal.status_code == 302
+    assert iptal.headers["Location"].endswith("/web/rezervasyonlar")
+    assert "[İptal]" in istemci.get("/web/rezervasyonlar").get_data(as_text=True)
+
+    yok = istemci.post("/web/rezervasyonlar/999/iptal")
+    assert yok.status_code == 404

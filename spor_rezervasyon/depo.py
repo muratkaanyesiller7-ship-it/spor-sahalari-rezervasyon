@@ -1,6 +1,6 @@
 """Uygulama içi bellek tabanlı veri deposu."""
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from spor_rezervasyon.rezervasyon import Rezervasyon, rezervasyon_olustur
 from spor_rezervasyon.saha import Saha, saha_olustur
@@ -12,7 +12,7 @@ BASLANGIC_SAHALARI: tuple[tuple[str, str, float, int, int], ...] = (
 )
 
 BASLANGIC_REZERVASYONLARI: tuple[tuple[int, str, str, int, int], ...] = (
-    (1, "Ahmet Yılmaz", "2026-12-20", 18, 20),
+    (1, "Emir Abacı", "2026-12-20", 18, 20),
 )
 
 
@@ -55,6 +55,20 @@ class VeriDeposu:
         aranan = spor_turu.strip().lower()
         return [(sid, saha) for sid, saha in kayitlar if saha.spor_turu == aranan]
 
+    def saha_guncelle(self, saha_id: int, guncel_saha: Saha) -> bool:
+        """Var olan saha kaydını günceller."""
+        if saha_id not in self.sahalar:
+            return False
+        self.sahalar[saha_id] = guncel_saha
+        return True
+
+    def saha_sil(self, saha_id: int) -> bool:
+        """Belirtilen sahayı depodan siler."""
+        if saha_id not in self.sahalar:
+            return False
+        del self.sahalar[saha_id]
+        return True
+
     def rezervasyon_ekle(self, rezervasyon: Rezervasyon) -> int:
         """Yeni bir rezervasyonu depoya ekler ve atanan kimliği döndürür."""
         rezervasyon_id = self.sonraki_rezervasyon_id
@@ -77,6 +91,25 @@ class VeriDeposu:
             for rid, rez in self.rezervasyonlar.items()
             if _rezervasyon_uygun_mu(rez, saha_id, tarih)
         ]
+
+    def rezervasyon_guncelle(
+        self,
+        rezervasyon_id: int,
+        guncel_rez: Rezervasyon,
+    ) -> bool:
+        """Var olan rezervasyon kaydını günceller."""
+        if rezervasyon_id not in self.rezervasyonlar:
+            return False
+        self.rezervasyonlar[rezervasyon_id] = guncel_rez
+        return True
+
+    def rezervasyon_iptal(self, rezervasyon_id: int) -> bool:
+        """Belirtilen rezervasyonun durumunu iptal olarak günceller."""
+        mevcut = self.rezervasyonlar.get(rezervasyon_id)
+        if mevcut is None:
+            return False
+        self.rezervasyonlar[rezervasyon_id] = replace(mevcut, durum="iptal")
+        return True
 
 
 def _baslangic_kayitlarini_yukle(depo: VeriDeposu) -> None:

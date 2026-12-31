@@ -1,7 +1,6 @@
 """Rezervasyonlar için Flask JSON API uç noktaları."""
 
 from collections.abc import Mapping
-from dataclasses import replace
 
 from flask import Blueprint, redirect, render_template, request, url_for
 from flask.typing import ResponseReturnValue
@@ -187,7 +186,7 @@ def rezervasyon_guncelle_api(rezervasyon_id: int) -> ResponseReturnValue:
     if hata_yaniti is not None:
         return hata_yaniti
     assert guncel_rez is not None
-    depo.rezervasyonlar[rezervasyon_id] = guncel_rez
+    depo.rezervasyon_guncelle(rezervasyon_id, guncel_rez)
     return rezervasyon_sozluge_cevir(guncel_rez, rezervasyon_id), 200
 
 
@@ -195,11 +194,20 @@ def rezervasyon_guncelle_api(rezervasyon_id: int) -> ResponseReturnValue:
 def rezervasyon_iptal_api(rezervasyon_id: int) -> ResponseReturnValue:
     """Belirtilen rezervasyonu iptal durumuna alır."""
     depo = depoyu_al()
-    mevcut = depo.rezervasyon_getir(rezervasyon_id)
-    if mevcut is None:
+    if not depo.rezervasyon_iptal(rezervasyon_id):
         return {"hata": "Rezervasyon bulunamadı."}, 404
-    depo.rezervasyonlar[rezervasyon_id] = replace(mevcut, durum="iptal")
     return {"iptal_edildi": rezervasyon_id, "durum": "iptal"}, 200
+
+
+def _web_tarih_filtresi_al() -> tuple[str | None, str | None]:
+    """Web rezervasyon listesinde isteğe bağlı tarih filtresini doğrular."""
+    ham = request.args.get("tarih", "").strip()
+    if not ham:
+        return None, None
+    try:
+        return tarihi_dogrula(ham), None
+    except ValueError as hata:
+        return None, str(hata)
 
 
 @rezervasyon_bp.get("/web/rezervasyonlar")
@@ -207,18 +215,34 @@ def web_rezervasyonlar_sayfasi() -> ResponseReturnValue:
     """Rezervasyonları tarayıcı için HTML sayfasında listeler."""
     depo = depoyu_al()
     saha_adlari = {sid: saha.ad for sid, saha in depo.sahalari_listele()}
-    kayitlar = [
+    tarih, hata = _web_tarih_filtresi_al()
+    musteri = request.args.get("musteri")
+    kayitlar = depo.rezervasyonlari_listele(tarih=tarih)
+    rezler = [
         rezervasyon_sozluge_cevir(rez, rid)
-        for rid, rez in depo.rezervasyonlari_listele()
+        for rid, rez in kayitlar
+        if _musteri_uygun_mu(rez, musteri)
     ]
+    durum_kodu = 400 if hata is not None else 200
     return (
         render_template(
             "rezervasyonlar.html",
-            rezervasyonlar=kayitlar,
+            rezervasyonlar=rezler,
             saha_adlari=saha_adlari,
+            hata=hata,
+            tarih=request.args.get("tarih", ""),
+            musteri=musteri or "",
         ),
-        200,
+        durum_kodu,
     )
+
+
+@rezervasyon_bp.post("/web/rezervasyonlar/<int:rezervasyon_id>/iptal")
+def web_rezervasyon_iptal(rezervasyon_id: int) -> ResponseReturnValue:
+    """Tarayıcı formundan gelen rezervasyon iptal isteğini işler."""
+    if not depoyu_al().rezervasyon_iptal(rezervasyon_id):
+        return render_template("bulunamadi.html"), 404
+    return redirect(url_for("rezervasyon_api.web_rezervasyonlar_sayfasi"))
 
 
 @rezervasyon_bp.get("/web/rezervasyonlar/yeni")

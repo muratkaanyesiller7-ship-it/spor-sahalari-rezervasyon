@@ -18,7 +18,7 @@ def test_rezervasyonlar_baslangic_listesi(istemci: FlaskClient) -> None:
     liste = yanit.get_json()
     assert len(liste) == 1
     assert liste[0]["id"] == 1
-    assert liste[0]["musteri_adi"] == "Ahmet Yılmaz"
+    assert liste[0]["musteri_adi"] == "Emir Abacı"
     assert liste[0]["toplam_ucret"] == pytest.approx(1600.0)
 
 
@@ -173,10 +173,10 @@ def test_rezervasyonlar_bosluklu_tarih_sorgusu_temizlenir(
 
 
 def test_rezervasyonlar_musteri_filtresi(istemci: FlaskClient) -> None:
-    eslesen = istemci.get("/rezervasyonlar?musteri=%20ahmet%20")
+    eslesen = istemci.get("/rezervasyonlar?musteri=%20emir%20")
     assert eslesen.status_code == 200
     assert len(eslesen.get_json()) == 1
-    assert eslesen.get_json()[0]["musteri_adi"] == "Ahmet Yılmaz"
+    assert eslesen.get_json()[0]["musteri_adi"] == "Emir Abacı"
 
     bulunamayan = istemci.get("/rezervasyonlar?musteri=OlmayanKisi")
     assert bulunamayan.status_code == 200
@@ -289,7 +289,7 @@ def test_rezervasyon_guncelle_put_basarili_ve_hatalar(istemci: FlaskClient) -> N
         "/rezervasyonlar/1",
         json={
             "saha_id": 1,
-            "musteri_adi": "Ahmet Yılmaz",
+            "musteri_adi": "Emir Abacı",
             "tarih": "2026-12-20",
             "baslangic_saati": 19,
             "bitis_saati": 22,
@@ -314,7 +314,7 @@ def test_rezervasyon_guncelle_put_basarili_ve_hatalar(istemci: FlaskClient) -> N
         "/rezervasyonlar/1",
         json={
             "saha_id": 1,
-            "musteri_adi": "Ahmet Yılmaz",
+            "musteri_adi": "Emir Abacı",
             "tarih": "2026-12-20",
             "baslangic_saati": 14,
             "bitis_saati": 16,
