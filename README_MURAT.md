@@ -31,3 +31,7 @@ E-posta: muratkaanyesiller7@gmail.com
 - **27.12.2026 (`feature/saha-crud-ve-form`):**
   - `/sahalar/<id>` için `PUT` (güncelleme) ve `DELETE` (silme) uç noktalarını ekledim (`spor_rezervasyon/saha_api.py`, `tests/test_saha_api.py`).
   - Tarayıcıdan yeni saha eklemek için HTML form sayfasını (`/web/sahalar/yeni`) ve 302 yönlendirme / 400 hata testlerini yazdım (`spor_rezervasyon/templates/yeni_saha.html`, `tests/test_web_sayfalari.py`).
+
+- **31.12.2026 (`feature/saha-navigasyon-ve-playwright`):**
+  - Üst menüyü sahalar ve rezervasyonlar arasında geçiş yapacak şekilde genişlettim, `/web` sayfasına spor türü filtresi ve detay sayfasına `Sahayı Sil` butonu ekledim (`base.html`, `sahalar.html`, `saha_detay.html`, `saha_api.py`).
+  - CI akışına Playwright Chromium kurulumunu ekledim (`.github/workflows/ci.yml`, `requirements.txt`) ve saha akışları için gerçek tarayıcı E2E testlerini yazdım (`tests/test_playwright_sahalar.py`).
