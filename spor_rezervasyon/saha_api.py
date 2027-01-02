@@ -11,7 +11,12 @@ from spor_rezervasyon.api_yardimcilari import (
     tam_sayi_al,
     zorunlu_metin_al,
 )
-from spor_rezervasyon.saha import Saha, saha_olustur, saha_sozluge_cevir
+from spor_rezervasyon.saha import (
+    GECERLI_SPOR_TURLERI,
+    Saha,
+    saha_olustur,
+    saha_sozluge_cevir,
+)
 
 saha_bp = Blueprint("saha_api", __name__)
 
@@ -162,10 +167,20 @@ def saha_sil_api(saha_id: int) -> ResponseReturnValue:
 
 @saha_bp.get("/web")
 def web_ana_sayfa() -> ResponseReturnValue:
-    """Spor sahalarını tarayıcı için HTML sayfasında listeler."""
-    kayitlar = depoyu_al().sahalari_listele()
+    """Spor sahalarını isteğe bağlı spor türü filtresiyle HTML sayfasında listeler."""
+    spor_turu = request.args.get("spor_turu")
+    secili_tur = spor_turu.strip().lower() if spor_turu else None
+    kayitlar = depoyu_al().sahalari_listele(spor_turu=secili_tur)
     sahalar = [saha_sozluge_cevir(saha, saha_id) for saha_id, saha in kayitlar]
-    return render_template("sahalar.html", sahalar=sahalar), 200
+    return (
+        render_template(
+            "sahalar.html",
+            sahalar=sahalar,
+            spor_turleri=GECERLI_SPOR_TURLERI,
+            secili_tur=secili_tur,
+        ),
+        200,
+    )
 
 
 @saha_bp.get("/web/sahalar/yeni")
@@ -203,3 +218,28 @@ def web_saha_detay(saha_id: int) -> ResponseReturnValue:
         render_template("saha_detay.html", saha=saha_sozluge_cevir(saha, saha_id)),
         200,
     )
+
+
+@saha_bp.post("/web/sahalar/<int:saha_id>/sil")
+def web_saha_sil(saha_id: int) -> ResponseReturnValue:
+    """Tarayıcı formundan gelen saha silme isteğini işler."""
+    depo = depoyu_al()
+    saha = depo.saha_getir(saha_id)
+    if saha is None:
+        return render_template("bulunamadi.html"), 404
+    aktif_rezler = [
+        rez
+        for _, rez in depo.rezervasyonlari_listele(saha_id=saha_id)
+        if rez.durum != "iptal"
+    ]
+    if aktif_rezler:
+        return (
+            render_template(
+                "saha_detay.html",
+                saha=saha_sozluge_cevir(saha, saha_id),
+                hata="Aktif rezervasyonu olan saha silinemez.",
+            ),
+            409,
+        )
+    del depo.sahalar[saha_id]
+    return redirect(url_for("saha_api.web_ana_sayfa"))

@@ -59,3 +59,35 @@ button {
   cursor: pointer;
 }
 
+.filtreler {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.filtreler a {
+  padding: 0.25rem 0.65rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  text-decoration: none;
+  color: #1f2937;
+}
+
+.filtreler a.aktif-filtre {
+  background: #0f766e;
+  border-color: #0f766e;
+  color: #ffffff;
+}
+
+.sil-dugmesi {
+  background: #b00020;
+  margin-top: 0.5rem;
+}
+
+.satir-ici-form {
+  display: inline;
+  margin-left: 0.5rem;
+}
+
+

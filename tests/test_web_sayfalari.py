@@ -146,3 +146,27 @@ def test_web_form_hatali_veride_400_ve_degeri_korur(
     html = yanit.get_data(as_text=True)
     assert beklenen_hata in html
     assert form["ad"] in html
+
+
+def test_web_spor_turu_filtresi_ve_ortak_menu(istemci: FlaskClient) -> None:
+    yanit = istemci.get("/web?spor_turu=tenis")
+    assert yanit.status_code == 200
+    html = yanit.get_data(as_text=True)
+    assert "Açık Tenis Kortu" in html
+    assert "Merkez Halı Saha" not in html
+    assert "Rezervasyonlar" in html
+    assert "+ Saha Ekle" in html
+
+
+def test_web_saha_sil_basarili_ve_hatalar(istemci: FlaskClient) -> None:
+    silinen = istemci.post("/web/sahalar/3/sil")
+    assert silinen.status_code == 302
+    assert silinen.headers["Location"] == "/web"
+    assert "Açık Tenis Kortu" not in istemci.get("/web").get_data(as_text=True)
+
+    olmayan = istemci.post("/web/sahalar/999/sil")
+    assert olmayan.status_code == 404
+
+    cakisan = istemci.post("/web/sahalar/1/sil")
+    assert cakisan.status_code == 409
+    assert "Aktif rezervasyonu" in cakisan.get_data(as_text=True)
