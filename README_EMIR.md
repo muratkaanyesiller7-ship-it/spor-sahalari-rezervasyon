@@ -33,3 +33,8 @@ E-posta: abacimehmetemir52@gmail.com
   - `VeriDeposu` ve `SqliteDeposu` için saha ve rezervasyon güncelleme/silme/iptal metotlarını ekledim, başlangıç müşteri adını `Emir Abacı` yaptım (`spor_rezervasyon/depo.py`, `spor_rezervasyon/veritabani.py`).
   - Rezervasyon listesi sayfasına tarih ve müşteri arama filtresi ile satır içi iptal butonu ekledim (`spor_rezervasyon/rezervasyon_api.py`, `spor_rezervasyon/templates/rezervasyonlar.html`).
   - Rezervasyon web akışları için Playwright tarayıcı testlerini ve ek veritabanı/web testlerini ekledim (`tests/test_playwright_rezervasyon.py`, `tests/test_veritabani.py`, `tests/test_rezervasyon_web.py`).
+
+- **02.01.2027 (`feature/sqlite-silme-ve-rezervasyon-playwright`):**
+  - Rezervasyonu iptal edilen sahanın SQLite yabancı anahtar hatası vermeden silinebilmesi için `saha_sil` metotlarını güncelledim (`spor_rezervasyon/veritabani.py`, `spor_rezervasyon/depo.py`).
+  - Olmayan rezervasyon iptalinde 404 sayfasında doğru mesajın görünmesini sağladım (`spor_rezervasyon/rezervasyon_api.py`, `spor_rezervasyon/templates/bulunamadi.html`).
+  - Menü geçişleri, geçersiz tarih filtresi uyarısı, SQLite üzerinde iptal sonrası saha silme E2E senaryosu ve ek API/veritabanı testlerini yazdım (`tests/test_playwright_rezervasyon.py`, `tests/test_veritabani.py`, `tests/test_rezervasyon_api.py`, `tests/test_rezervasyon_web.py`).

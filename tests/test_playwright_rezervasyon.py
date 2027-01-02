@@ -1,6 +1,7 @@
 """Rezervasyon web sayfaları için Playwright tarayıcı testleri."""
 
 from collections.abc import Iterator
+from pathlib import Path
 from threading import Thread
 
 import pytest
@@ -100,3 +101,57 @@ def test_tarayicida_rezervasyon_iptal_edilebilir(canli_adres: str) -> None:
         guncel_kart = sayfa.locator("li.kart", has_text="Caner Öz")
         expect(guncel_kart.get_by_text("[İptal]")).to_be_visible()
         tarayici.close()
+
+
+def test_tarayicida_rezervasyon_formundan_menuye_donus(canli_adres: str) -> None:
+    with sync_playwright() as p:
+        tarayici = p.chromium.launch()
+        sayfa = tarayici.new_page()
+        sayfa.goto(f"{canli_adres}/web/rezervasyonlar/yeni")
+        sayfa.get_by_role("link", name="Rezervasyonlar", exact=True).click()
+        expect(sayfa).to_have_url(f"{canli_adres}/web/rezervasyonlar")
+        expect(sayfa.get_by_role("heading", name="Rezervasyonlar")).to_be_visible()
+
+        sayfa.get_by_role("link", name="Tüm Sahalar").click()
+        expect(sayfa).to_have_url(f"{canli_adres}/web")
+        tarayici.close()
+
+
+def test_tarayicida_gecersiz_tarih_filtresi_hata_gosterir(canli_adres: str) -> None:
+    with sync_playwright() as p:
+        tarayici = p.chromium.launch()
+        sayfa = tarayici.new_page()
+        sayfa.goto(f"{canli_adres}/web/rezervasyonlar")
+        sayfa.get_by_label("Tarih Filtresi").fill("20-12-2026")
+        sayfa.get_by_role("button", name="Filtrele").click()
+        expect(sayfa.locator(".hata")).to_be_visible()
+        expect(sayfa.get_by_text("Geçersiz takvim tarihi girildi.")).to_be_visible()
+        tarayici.close()
+
+
+def test_tarayicida_sqlite_rezervasyon_iptali_ve_saha_silme(tmp_path: Path) -> None:
+    db_yolu = str(tmp_path / "e2e_rez.db")
+    uygulama = app_olustur(baslangic_verisi=True, veritabani_yolu=db_yolu)
+    sunucu = make_server("127.0.0.1", 0, uygulama)
+    is_parcacigi = Thread(target=sunucu.serve_forever, daemon=True)
+    is_parcacigi.start()
+    adres = f"http://127.0.0.1:{sunucu.server_port}"
+    try:
+        with sync_playwright() as p:
+            tarayici = p.chromium.launch()
+            sayfa = tarayici.new_page()
+            sayfa.goto(f"{adres}/web/rezervasyonlar")
+            kart = sayfa.locator("li.kart", has_text="Emir Abacı")
+            kart.get_by_role("button", name="İptal Et").click()
+            expect(
+                sayfa.locator("li.kart", has_text="Emir Abacı").get_by_text("[İptal]")
+            ).to_be_visible()
+
+            sayfa.goto(f"{adres}/web/sahalar/1")
+            sayfa.get_by_role("button", name="Sahayı Sil").click()
+            expect(sayfa).to_have_url(f"{adres}/web")
+            expect(sayfa.get_by_text("Merkez Halı Saha")).to_have_count(0)
+            tarayici.close()
+    finally:
+        sunucu.shutdown()
+        sunucu.server_close()

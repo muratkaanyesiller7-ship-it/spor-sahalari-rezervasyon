@@ -342,3 +342,23 @@ def test_rezervasyon_iptal_delete_saati_bosaltir(istemci: FlaskClient) -> None:
         },
     )
     assert yeni.status_code == 201
+
+
+def test_rezervasyon_guncelle_put_hatali_istekler_400_doner(
+    istemci: FlaskClient,
+) -> None:
+    bozuk = istemci.put("/rezervasyonlar/1", data="metin", content_type="text/plain")
+    assert bozuk.status_code == 400
+
+    hatali = istemci.put(
+        "/rezervasyonlar/1",
+        json={
+            "saha_id": 1,
+            "musteri_adi": "A",
+            "tarih": "2026-12-20",
+            "baslangic_saati": 10,
+            "bitis_saati": 12,
+        },
+    )
+    assert hatali.status_code == 400
+    assert "Müşteri adı" in hatali.get_json()["hata"]

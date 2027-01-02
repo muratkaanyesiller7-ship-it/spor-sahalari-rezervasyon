@@ -63,9 +63,14 @@ class VeriDeposu:
         return True
 
     def saha_sil(self, saha_id: int) -> bool:
-        """Belirtilen sahayı depodan siler."""
+        """Belirtilen sahayı ve iptal edilmiş rezervasyonlarını depodan siler."""
         if saha_id not in self.sahalar:
             return False
+        self.rezervasyonlar = {
+            rid: rez
+            for rid, rez in self.rezervasyonlar.items()
+            if not (rez.saha_id == saha_id and rez.durum == "iptal")
+        }
         del self.sahalar[saha_id]
         return True
 

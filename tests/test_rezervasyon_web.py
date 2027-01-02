@@ -133,3 +133,4 @@ def test_web_rezervasyon_filtreleri_ve_iptal_formu(istemci: FlaskClient) -> None
 
     yok = istemci.post("/web/rezervasyonlar/999/iptal")
     assert yok.status_code == 404
+    assert "Rezervasyon bulunamadı" in yok.get_data(as_text=True)

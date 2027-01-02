@@ -209,3 +209,25 @@ def test_kok_app_modulu_sqlite_kullanir(
     yanit = kok_app.app.test_client().get("/sahalar")
     assert yanit.status_code == 200
     assert db_yolu.exists()
+
+
+def test_iptal_rezervasyonlu_saha_sqlite_ve_bellekte_silinir(tmp_path: Path) -> None:
+    from spor_rezervasyon.app import app_olustur
+    from spor_rezervasyon.depo import depo_olustur
+
+    bellek = depo_olustur(baslangic_verisi=True)
+    saha_2 = bellek.saha_getir(2)
+    assert saha_2 is not None
+    bellek.rezervasyon_ekle(
+        rezervasyon_olustur(2, saha_2, "Korunan Müşteri", "2027-01-06", 10, 12)
+    )
+    assert bellek.rezervasyon_iptal(1) is True
+    assert bellek.saha_sil(1) is True
+    assert len(bellek.rezervasyonlari_listele(saha_id=2)) == 1
+
+    db_yolu = str(tmp_path / "fk_sil.db")
+    istemci = app_olustur(baslangic_verisi=True, veritabani_yolu=db_yolu).test_client()
+    assert istemci.delete("/rezervasyonlar/1").status_code == 200
+    silme = istemci.delete("/sahalar/1")
+    assert silme.status_code == 200
+    assert istemci.get("/sahalar/1").status_code == 404

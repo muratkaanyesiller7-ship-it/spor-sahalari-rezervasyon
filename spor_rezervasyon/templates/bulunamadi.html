@@ -4,8 +4,8 @@
 
 {% block icerik %}
 <div class="kart form-karti">
-  <h1>Saha bulunamadı</h1>
-  <p class="alt-aciklama">Aradığınız spor sahası Aganigi sisteminde kayıtlı değil.</p>
+  <h1>{{ hata_baslik | default('Saha bulunamadı') }}</h1>
+  <p class="alt-aciklama">{{ hata_mesaj | default('Aradığınız spor sahası Aganigi sisteminde kayıtlı değil.') }}</p>
   <div class="aksiyon-satiri">
     <a class="dugme-link" href="{{ url_for('saha_api.web_ana_sayfa') }}">Sahalara dön</a>
   </div>

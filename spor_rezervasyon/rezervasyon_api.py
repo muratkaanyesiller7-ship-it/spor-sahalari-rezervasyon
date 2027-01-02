@@ -241,7 +241,14 @@ def web_rezervasyonlar_sayfasi() -> ResponseReturnValue:
 def web_rezervasyon_iptal(rezervasyon_id: int) -> ResponseReturnValue:
     """Tarayıcı formundan gelen rezervasyon iptal isteğini işler."""
     if not depoyu_al().rezervasyon_iptal(rezervasyon_id):
-        return render_template("bulunamadi.html"), 404
+        return (
+            render_template(
+                "bulunamadi.html",
+                hata_baslik="Rezervasyon bulunamadı",
+                hata_mesaj="Aradığınız rezervasyon Aganigi sisteminde kayıtlı değil.",
+            ),
+            404,
+        )
     return redirect(url_for("rezervasyon_api.web_rezervasyonlar_sayfasi"))
 
 

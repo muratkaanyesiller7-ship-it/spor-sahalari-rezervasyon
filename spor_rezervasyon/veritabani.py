@@ -201,8 +201,12 @@ class SqliteDeposu:
             return imlec.rowcount > 0
 
     def saha_sil(self, saha_id: int) -> bool:
-        """Belirtilen sahayı veritabanından siler."""
+        """İptal edilmiş rezervasyonları temizleyip sahayı veritabanından siler."""
         with _baglanti_yonet(self.db_yolu) as baglanti:
+            baglanti.execute(
+                "DELETE FROM rezervasyonlar WHERE saha_id = ? AND durum = 'iptal'",
+                (saha_id,),
+            )
             imlec = baglanti.execute("DELETE FROM sahalar WHERE id = ?", (saha_id,))
             return imlec.rowcount > 0
 
