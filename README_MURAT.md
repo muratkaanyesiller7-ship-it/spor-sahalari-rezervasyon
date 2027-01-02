@@ -41,3 +41,5 @@ E-posta: muratkaanyesiller7@gmail.com
   - Yeniden başlatma sonrasında verilerin kalıcı kaldığını doğrulayan Flask + SQLite entegrasyon testini ekledim (`tests/test_veritabani.py`).
   - `gunicorn ... app:app` için kök dizine SQLite kullanan `app.py` giriş noktasını ekledim (`feature/yayin-app-hazirligi`).
   - Web arayüzünü `Aganigi` markası ve modern kart/form CSS tasarımıyla güncelledim (`feature/aganigi-arayuz`, `spor_rezervasyon/static/stil.css`, `spor_rezervasyon/templates/`).
+  - Saha detay sayfasında o sahaya ait rezervasyonları ve `+ Rezervasyon Yap` kısayolunu gösterdim (`feature/saha-detay-ve-playwright-testleri`, `spor_rezervasyon/saha_api.py`, `spor_rezervasyon/templates/saha_detay.html`).
+  - Menü geçişleri, aktif rezervasyonlu saha silme uyarısı ve SQLite kalıcılığı için ek Playwright E2E, API ve sayfa testleri ekledim (`tests/test_playwright_sahalar.py`, `tests/test_web_sayfalari.py`, `tests/test_saha_api.py`).

@@ -236,3 +236,14 @@ def test_saha_sil_delete_basarili_ve_hatalar(istemci: FlaskClient) -> None:
     cakisan = istemci.delete("/sahalar/1")
     assert cakisan.status_code == 409
     assert "Aktif rezervasyonu" in cakisan.get_json()["hata"]
+
+    assert istemci.delete("/rezervasyonlar/1").status_code == 200
+    iptal_sonrasi = istemci.delete("/sahalar/1")
+    assert iptal_sonrasi.status_code == 200
+    assert iptal_sonrasi.get_json() == {"silindi": 1}
+
+
+def test_saha_guncelle_put_liste_govde_400_doner(istemci: FlaskClient) -> None:
+    yanit = istemci.put("/sahalar/1", json=["gecersiz"])
+    assert yanit.status_code == 400
+    assert "JSON" in yanit.get_json()["hata"]

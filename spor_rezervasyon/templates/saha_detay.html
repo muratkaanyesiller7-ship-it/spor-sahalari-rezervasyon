@@ -20,10 +20,35 @@
     <p class="detay-satir">Durum: {% if saha.aktif %}Aktif{% else %}Pasif{% endif %}</p>
   </div>
   <div class="aksiyon-satiri">
+    <a class="dugme-link" href="{{ url_for('rezervasyon_api.web_yeni_rezervasyon_formu') }}">+ Rezervasyon Yap</a>
     <form class="satir-ici-form" method="post" action="{{ url_for('saha_api.web_saha_sil', saha_id=saha.id) }}">
       <button type="submit" class="sil-dugmesi">Sahayı Sil</button>
     </form>
     <a class="ikincil-link" href="{{ url_for('saha_api.web_ana_sayfa') }}">Sahalara dön</a>
   </div>
 </div>
+<div class="sayfa-baslik" style="margin-top: 1.5rem;">
+  <div>
+    <h2>Bu Sahadaki Rezervasyonlar</h2>
+  </div>
+</div>
+<ul class="kart-listesi tek-sutun">
+  {% for rez in rezervasyonlar %}
+  <li class="kart">
+    <div class="kart-ust">
+      <div>
+        <strong class="kart-baslik">{{ rez.musteri_adi }}</strong>
+        <div class="alt-aciklama">{{ rez.tarih }}, {{ rez.baslangic_saati }}:00 - {{ rez.bitis_saati }}:00</div>
+      </div>
+      {% if rez.durum == 'iptal' %}
+        <span class="pasif">[İptal]</span>
+      {% else %}
+        <span class="etiket">[Onaylı]</span>
+      {% endif %}
+    </div>
+  </li>
+  {% else %}
+  <li class="bos-durum">Bu saha için henüz rezervasyon yok.</li>
+  {% endfor %}
+</ul>
 {% endblock %}

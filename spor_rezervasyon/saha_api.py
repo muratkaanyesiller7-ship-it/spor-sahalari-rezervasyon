@@ -6,11 +6,13 @@ from flask import Blueprint, redirect, render_template, request, url_for
 from flask.typing import ResponseReturnValue
 
 from spor_rezervasyon.api_yardimcilari import (
+    DepoTipi,
     depoyu_al,
     json_nesnesi_al,
     tam_sayi_al,
     zorunlu_metin_al,
 )
+from spor_rezervasyon.rezervasyon import rezervasyon_sozluge_cevir
 from spor_rezervasyon.saha import (
     GECERLI_SPOR_TURLERI,
     Saha,
@@ -208,14 +210,27 @@ def web_yeni_saha_kaydet() -> ResponseReturnValue:
     return redirect(url_for("saha_api.web_saha_detay", saha_id=yeni_id))
 
 
+def _saha_rezervasyonlari(depo: DepoTipi, saha_id: int) -> list[dict[str, object]]:
+    """Belirtilen sahaya ait rezervasyonları sözlük listesi olarak döndürür."""
+    return [
+        rezervasyon_sozluge_cevir(rez, rid)
+        for rid, rez in depo.rezervasyonlari_listele(saha_id=saha_id)
+    ]
+
+
 @saha_bp.get("/web/sahalar/<int:saha_id>")
 def web_saha_detay(saha_id: int) -> ResponseReturnValue:
     """Tek bir spor sahasının detay HTML sayfasını döndürür."""
-    saha = depoyu_al().saha_getir(saha_id)
+    depo = depoyu_al()
+    saha = depo.saha_getir(saha_id)
     if saha is None:
         return render_template("bulunamadi.html"), 404
     return (
-        render_template("saha_detay.html", saha=saha_sozluge_cevir(saha, saha_id)),
+        render_template(
+            "saha_detay.html",
+            saha=saha_sozluge_cevir(saha, saha_id),
+            rezervasyonlar=_saha_rezervasyonlari(depo, saha_id),
+        ),
         200,
     )
 
@@ -237,6 +252,7 @@ def web_saha_sil(saha_id: int) -> ResponseReturnValue:
             render_template(
                 "saha_detay.html",
                 saha=saha_sozluge_cevir(saha, saha_id),
+                rezervasyonlar=_saha_rezervasyonlari(depo, saha_id),
                 hata="Aktif rezervasyonu olan saha silinemez.",
             ),
             409,

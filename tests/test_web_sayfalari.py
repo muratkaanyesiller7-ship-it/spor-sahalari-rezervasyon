@@ -171,3 +171,16 @@ def test_web_saha_sil_basarili_ve_hatalar(istemci: FlaskClient) -> None:
     cakisan = istemci.post("/web/sahalar/1/sil")
     assert cakisan.status_code == 409
     assert "Aktif rezervasyonu" in cakisan.get_data(as_text=True)
+
+
+def test_web_saha_detayinda_rezervasyonlar_ve_bos_mesaj(istemci: FlaskClient) -> None:
+    detay_1 = istemci.get("/web/sahalar/1").get_data(as_text=True)
+    assert "Emir Abacı" in detay_1
+    assert "[Onaylı]" in detay_1
+
+    istemci.delete("/rezervasyonlar/1")
+    detay_1_iptal = istemci.get("/web/sahalar/1").get_data(as_text=True)
+    assert "[İptal]" in detay_1_iptal
+
+    detay_3 = istemci.get("/web/sahalar/3").get_data(as_text=True)
+    assert "Bu saha için henüz rezervasyon yok." in detay_3
