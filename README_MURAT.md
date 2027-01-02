@@ -40,3 +40,4 @@ E-posta: muratkaanyesiller7@gmail.com
   - Canlı uygulamayı `spor_sahalari.db` SQLite dosyasına bağlayacak `veritabani_yolu` desteğini ve `saha_api` güncelleme/silme çağrılarını ekledim (`spor_rezervasyon/app.py`, `spor_rezervasyon/api_yardimcilari.py`, `spor_rezervasyon/saha_api.py`).
   - Yeniden başlatma sonrasında verilerin kalıcı kaldığını doğrulayan Flask + SQLite entegrasyon testini ekledim (`tests/test_veritabani.py`).
   - `gunicorn ... app:app` için kök dizine SQLite kullanan `app.py` giriş noktasını ekledim (`feature/yayin-app-hazirligi`).
+  - Web arayüzünü `Aganigi` markası ve modern kart/form CSS tasarımıyla güncelledim (`feature/aganigi-arayuz`, `spor_rezervasyon/static/stil.css`, `spor_rezervasyon/templates/`).
