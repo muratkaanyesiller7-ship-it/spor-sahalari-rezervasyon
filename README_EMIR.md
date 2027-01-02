@@ -29,3 +29,7 @@ E-posta: abacimehmetemir52@gmail.com
 - **27.12.2026 (`feature/rezervasyon-crud-ve-web`):**
   - `/rezervasyonlar/<id>` için `PUT` (saat güncelleme) ve `DELETE` (iptal etme) uç noktalarını ve testlerini ekledim (`spor_rezervasyon/rezervasyon_api.py`, `tests/test_rezervasyon_api.py`).
   - Rezervasyon listeleme ve yeni rezervasyon HTML formu sayfalarını (`/web/rezervasyonlar`, `/web/rezervasyonlar/yeni`) ve form/XSS testlerini yazdım (`spor_rezervasyon/templates/`, `tests/test_rezervasyon_web.py`).
+- **31.12.2026 (`feature/sqlite-crud-ve-rezervasyon-playwright`):**
+  - `VeriDeposu` ve `SqliteDeposu` için saha ve rezervasyon güncelleme/silme/iptal metotlarını ekledim, başlangıç müşteri adını `Emir Abacı` yaptım (`spor_rezervasyon/depo.py`, `spor_rezervasyon/veritabani.py`).
+  - Rezervasyon listesi sayfasına tarih ve müşteri arama filtresi ile satır içi iptal butonu ekledim (`spor_rezervasyon/rezervasyon_api.py`, `spor_rezervasyon/templates/rezervasyonlar.html`).
+  - Rezervasyon web akışları için Playwright tarayıcı testlerini ve ek veritabanı/web testlerini ekledim (`tests/test_playwright_rezervasyon.py`, `tests/test_veritabani.py`, `tests/test_rezervasyon_web.py`).

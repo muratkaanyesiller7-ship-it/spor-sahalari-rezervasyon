@@ -81,3 +81,62 @@ def test_sqlite_rezervasyon_ekle_getir_ve_filtrele(tmp_path: Path) -> None:
     ikili = ikinci_depo.rezervasyonlari_listele(saha_id=2, tarih="2026-12-22")
     assert len(ikili) == 1
     assert ikinci_depo.rezervasyonlari_listele(saha_id=1, tarih="2026-12-22") == []
+
+
+def test_bellek_ve_sqlite_guncelleme_silme_iptal(tmp_path: object) -> None:
+    from pathlib import Path
+
+    from spor_rezervasyon.depo import depo_olustur
+    from spor_rezervasyon.rezervasyon import Rezervasyon
+    from spor_rezervasyon.saha import Saha
+    from spor_rezervasyon.veritabani import SqliteDeposu, sqlite_depo_olustur
+
+    assert isinstance(tmp_path, Path)
+    bellek = depo_olustur(baslangic_verisi=True)
+    assert bellek.rezervasyonlar[1].musteri_adi == "Emir Abacı"
+
+    yeni_saha = Saha(ad="Yeni Merkez", spor_turu="futbol", saatlik_ucret=900.0)
+    assert bellek.saha_guncelle(1, yeni_saha) is True
+    assert bellek.sahalar[1].ad == "Yeni Merkez"
+    assert bellek.saha_guncelle(999, yeni_saha) is False
+
+    yeni_rez = Rezervasyon(
+        saha_id=1,
+        musteri_adi="Emir Abacı",
+        tarih="2026-12-20",
+        baslangic_saati=19,
+        bitis_saati=21,
+        toplam_ucret=1800.0,
+    )
+    assert bellek.rezervasyon_guncelle(1, yeni_rez) is True
+    assert bellek.rezervasyonlar[1].bitis_saati == 21
+    assert bellek.rezervasyon_guncelle(999, yeni_rez) is False
+    assert bellek.rezervasyon_iptal(1) is True
+    assert bellek.rezervasyonlar[1].durum == "iptal"
+    assert bellek.rezervasyon_iptal(999) is False
+    assert bellek.saha_sil(3) is True
+    assert bellek.saha_sil(999) is False
+
+    db_yolu = str(tmp_path / "crud.db")
+    sqlite_depo = sqlite_depo_olustur(db_yolu, baslangic_verisi=True)
+    assert sqlite_depo.saha_guncelle(1, yeni_saha) is True
+    assert sqlite_depo.saha_guncelle(999, yeni_saha) is False
+    saha_1 = sqlite_depo.saha_getir(1)
+    assert saha_1 is not None
+    assert saha_1.ad == "Yeni Merkez"
+
+    assert sqlite_depo.rezervasyon_guncelle(1, yeni_rez) is True
+    assert sqlite_depo.rezervasyon_guncelle(999, yeni_rez) is False
+    rez_1 = sqlite_depo.rezervasyon_getir(1)
+    assert rez_1 is not None
+    assert rez_1.toplam_ucret == pytest.approx(1800.0)
+
+    assert sqlite_depo.rezervasyon_iptal(1) is True
+    assert sqlite_depo.rezervasyon_iptal(999) is False
+    iptal_rez = sqlite_depo.rezervasyon_getir(1)
+    assert iptal_rez is not None
+    assert iptal_rez.durum == "iptal"
+
+    assert sqlite_depo.saha_sil(3) is True
+    assert sqlite_depo.saha_sil(999) is False
+    assert SqliteDeposu(db_yolu).saha_getir(3) is None
