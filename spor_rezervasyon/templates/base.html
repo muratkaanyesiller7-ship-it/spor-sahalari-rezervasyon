@@ -2,18 +2,30 @@
 <html lang="tr">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block baslik %}Spor Sahaları{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='stil.css') }}">
 </head>
 <body>
-  <nav>
-    <a href="{{ url_for('saha_api.web_ana_sayfa') }}">Tüm Sahalar</a>
-    <a href="{{ url_for('saha_api.web_yeni_saha_formu') }}">+ Saha Ekle</a>
-    <a href="{{ url_for('rezervasyon_api.web_rezervasyonlar_sayfasi') }}">Rezervasyonlar</a>
-    <a href="{{ url_for('rezervasyon_api.web_yeni_rezervasyon_formu') }}">+ Rezervasyon</a>
-  </nav>
-  <main>
+  <header class="ust-cubuk">
+    <div class="ust-icerik">
+      <div class="marka-grubu">
+        <a class="marka" href="{{ url_for('saha_api.web_ana_sayfa') }}">Aganigi</a>
+        <span class="marka-rozet">Spor Rezervasyon</span>
+      </div>
+      <nav>
+        <a href="{{ url_for('saha_api.web_ana_sayfa') }}">Tüm Sahalar</a>
+        <a href="{{ url_for('saha_api.web_yeni_saha_formu') }}">+ Saha Ekle</a>
+        <a href="{{ url_for('rezervasyon_api.web_rezervasyonlar_sayfasi') }}">Rezervasyonlar</a>
+        <a class="nav-vurgu" href="{{ url_for('rezervasyon_api.web_yeni_rezervasyon_formu') }}">+ Rezervasyon</a>
+      </nav>
+    </div>
+  </header>
+  <main class="ana-alan">
     {% block icerik %}{% endblock %}
   </main>
+  <footer class="alt-bilgi">
+    Aganigi · Spor Sahaları Rezervasyon Sistemi
+  </footer>
 </body>
 </html>

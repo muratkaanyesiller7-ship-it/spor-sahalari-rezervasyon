@@ -16,6 +16,7 @@ def test_web_sahalar_listesi(istemci: FlaskClient) -> None:
     yanit = istemci.get("/web")
     assert yanit.status_code == 200
     html = yanit.get_data(as_text=True)
+    assert "Aganigi" in html
     assert "Merkez Halı Saha" in html
     assert "/static/stil.css" in html
     assert "/web/sahalar/1" in html

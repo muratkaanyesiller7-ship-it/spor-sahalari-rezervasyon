@@ -3,45 +3,58 @@
 {% block baslik %}Rezervasyonlar{% endblock %}
 
 {% block icerik %}
-<h1>Rezervasyonlar</h1>
-<p>
-  <a href="{{ url_for('rezervasyon_api.web_yeni_rezervasyon_formu') }}">+ Yeni Rezervasyon</a>
-</p>
+<div class="sayfa-baslik">
+  <div>
+    <h1>Rezervasyonlar</h1>
+    <p class="alt-aciklama">Aganigi üzerindeki tüm saha rezervasyonlarını filtreleyin ve yönetin.</p>
+  </div>
+  <a class="dugme-link" href="{{ url_for('rezervasyon_api.web_yeni_rezervasyon_formu') }}">+ Yeni Rezervasyon</a>
+</div>
 {% if hata %}
 <p class="hata">{{ hata }}</p>
 {% endif %}
-<form method="get" action="{{ url_for('rezervasyon_api.web_rezervasyonlar_sayfasi') }}">
-  <p>
+<form class="filtre-kutu" method="get" action="{{ url_for('rezervasyon_api.web_rezervasyonlar_sayfasi') }}">
+  <p class="filtre-satir">
     <label>Tarih Filtresi
-      <input name="tarih" value="{{ tarih }}">
+      <input name="tarih" value="{{ tarih }}" placeholder="2026-12-20">
     </label>
     <label>Müşteri Ara
-      <input name="musteri" value="{{ musteri }}">
+      <input name="musteri" value="{{ musteri }}" placeholder="Müşteri adı...">
     </label>
     <button type="submit">Filtrele</button>
-    <a href="{{ url_for('rezervasyon_api.web_rezervasyonlar_sayfasi') }}">Temizle</a>
+    <a class="ikincil-link" href="{{ url_for('rezervasyon_api.web_rezervasyonlar_sayfasi') }}">Temizle</a>
   </p>
 </form>
-<ul>
+<ul class="kart-listesi tek-sutun">
   {% for rez in rezervasyonlar %}
   <li class="kart">
-    <strong>{{ rez.musteri_adi }}</strong> —
-    {{ saha_adlari.get(rez.saha_id, 'Saha #' ~ rez.saha_id) }}
-    ({{ rez.tarih }}, {{ rez.baslangic_saati }}:00 - {{ rez.bitis_saati }}:00)
-    — {{ rez.toplam_ucret }} TL
-    {% if rez.durum == 'iptal' %}
-      <span class="pasif">[İptal]</span>
-    {% else %}
-      <span class="etiket">[Onaylı]</span>
+    <div class="kart-ust">
+      <div>
+        <strong class="kart-baslik">{{ rez.musteri_adi }}</strong>
+        <div class="alt-aciklama">
+          {{ saha_adlari.get(rez.saha_id, 'Saha #' ~ rez.saha_id) }} ·
+          {{ rez.tarih }}, {{ rez.baslangic_saati }}:00 - {{ rez.bitis_saati }}:00
+        </div>
+      </div>
+      {% if rez.durum == 'iptal' %}
+        <span class="pasif">[İptal]</span>
+      {% else %}
+        <span class="etiket">[Onaylı]</span>
+      {% endif %}
+    </div>
+    <div class="kart-alt">
+      <span class="ucret">{{ rez.toplam_ucret }} TL</span>
+      {% if rez.durum != 'iptal' %}
       <form method="post"
             action="{{ url_for('rezervasyon_api.web_rezervasyon_iptal', rezervasyon_id=rez.id) }}"
             class="satir-ici-form">
         <button type="submit" class="sil-dugmesi">İptal Et</button>
       </form>
-    {% endif %}
+      {% endif %}
+    </div>
   </li>
   {% else %}
-  <li>Henüz rezervasyon yok.</li>
+  <li class="bos-durum">Henüz rezervasyon yok.</li>
   {% endfor %}
 </ul>
 {% endblock %}

@@ -3,8 +3,13 @@
 {% block baslik %}Spor Sahaları{% endblock %}
 
 {% block icerik %}
-<h1>Spor Sahaları</h1>
-<p><a href="{{ url_for('saha_api.web_yeni_saha_formu') }}">+ Yeni Saha Ekle</a></p>
+<div class="sayfa-baslik">
+  <div>
+    <h1>Spor Sahaları</h1>
+    <p class="alt-aciklama">Aganigi ile müsait spor sahalarını inceleyin ve hemen rezervasyon yapın.</p>
+  </div>
+  <a class="dugme-link" href="{{ url_for('saha_api.web_yeni_saha_formu') }}">+ Yeni Saha Ekle</a>
+</div>
 <div class="filtreler">
   <a href="{{ url_for('saha_api.web_ana_sayfa') }}"
      class="{% if not secili_tur %}aktif-filtre{% endif %}">Tümü</a>
@@ -13,19 +18,24 @@
      class="{% if secili_tur == tur %}aktif-filtre{% endif %}">{{ tur }}</a>
   {% endfor %}
 </div>
-<ul>
+<ul class="kart-listesi">
   {% for saha in sahalar %}
   <li class="kart">
-    <a href="{{ url_for('saha_api.web_saha_detay', saha_id=saha.id) }}">{{ saha.ad }}</a>
-    — {{ saha.spor_turu }} ({{ saha.saatlik_ucret }} TL/saat)
-    {% if saha.aktif %}
-      <span class="etiket">[Aktif]</span>
-    {% else %}
-      <span class="pasif">[Pasif]</span>
-    {% endif %}
+    <div class="kart-ust">
+      <a class="kart-baslik" href="{{ url_for('saha_api.web_saha_detay', saha_id=saha.id) }}">{{ saha.ad }}</a>
+      {% if saha.aktif %}
+        <span class="etiket">[Aktif]</span>
+      {% else %}
+        <span class="pasif">[Pasif]</span>
+      {% endif %}
+    </div>
+    <div class="kart-alt">
+      <span class="spor-rozeti">{{ saha.spor_turu }}</span>
+      <span class="ucret">{{ saha.saatlik_ucret }} TL/saat</span>
+    </div>
   </li>
   {% else %}
-  <li>Henüz kayıtlı saha yok.</li>
+  <li class="bos-durum">Henüz kayıtlı saha yok.</li>
   {% endfor %}
 </ul>
 {% endblock %}

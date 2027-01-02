@@ -3,18 +3,27 @@
 {% block baslik %}{{ saha.ad }}{% endblock %}
 
 {% block icerik %}
-<h1>{{ saha.ad }}</h1>
+<div class="sayfa-baslik">
+  <div>
+    <h1>{{ saha.ad }}</h1>
+    <p class="alt-aciklama">Aganigi saha bilgileri ve çalışma saatleri</p>
+  </div>
+</div>
 {% if hata %}
 <p class="hata">{{ hata }}</p>
 {% endif %}
 <div class="kart">
-  <p>Spor türü: {{ saha.spor_turu }}</p>
-  <p>Saatlik ücret: {{ saha.saatlik_ucret }} TL</p>
-  <p>Çalışma saatleri: {{ saha.acilis_saati }}:00 - {{ saha.kapanis_saati }}:00</p>
-  <p>Durum: {% if saha.aktif %}Aktif{% else %}Pasif{% endif %}</p>
+  <div class="detay-izgara">
+    <p class="detay-satir"><strong>Spor türü:</strong> {{ saha.spor_turu }}</p>
+    <p class="detay-satir"><strong>Saatlik ücret:</strong> {{ saha.saatlik_ucret }} TL</p>
+    <p class="detay-satir"><strong>Çalışma saatleri:</strong> {{ saha.acilis_saati }}:00 - {{ saha.kapanis_saati }}:00</p>
+    <p class="detay-satir">Durum: {% if saha.aktif %}Aktif{% else %}Pasif{% endif %}</p>
+  </div>
+  <div class="aksiyon-satiri">
+    <form class="satir-ici-form" method="post" action="{{ url_for('saha_api.web_saha_sil', saha_id=saha.id) }}">
+      <button type="submit" class="sil-dugmesi">Sahayı Sil</button>
+    </form>
+    <a class="ikincil-link" href="{{ url_for('saha_api.web_ana_sayfa') }}">Sahalara dön</a>
+  </div>
 </div>
-<form method="post" action="{{ url_for('saha_api.web_saha_sil', saha_id=saha.id) }}">
-  <button type="submit" class="sil-dugmesi">Sahayı Sil</button>
-</form>
-<p><a href="{{ url_for('saha_api.web_ana_sayfa') }}">Sahalara dön</a></p>
 {% endblock %}
