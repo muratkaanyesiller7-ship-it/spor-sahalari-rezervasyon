@@ -39,3 +39,4 @@ E-posta: muratkaanyesiller7@gmail.com
 - **02.01.2027 (`feature/sqlite-canli-baglanti`):**
   - Canlı uygulamayı `spor_sahalari.db` SQLite dosyasına bağlayacak `veritabani_yolu` desteğini ve `saha_api` güncelleme/silme çağrılarını ekledim (`spor_rezervasyon/app.py`, `spor_rezervasyon/api_yardimcilari.py`, `spor_rezervasyon/saha_api.py`).
   - Yeniden başlatma sonrasında verilerin kalıcı kaldığını doğrulayan Flask + SQLite entegrasyon testini ekledim (`tests/test_veritabani.py`).
+  - `gunicorn ... app:app` için kök dizine SQLite kullanan `app.py` giriş noktasını ekledim (`feature/yayin-app-hazirligi`).

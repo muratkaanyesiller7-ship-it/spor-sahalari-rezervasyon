@@ -190,3 +190,22 @@ def test_flask_uygulamasi_sqlite_ile_kalici_calisir(tmp_path: object) -> None:
     ]
     rezler = istemci_2.get("/rezervasyonlar").get_json()
     assert any(r["musteri_adi"] == "Murat Yeşiller" for r in rezler)
+
+
+def test_kok_app_modulu_sqlite_kullanir(
+    tmp_path: object,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import importlib
+    from pathlib import Path
+
+    assert isinstance(tmp_path, Path)
+    db_yolu = tmp_path / "gunicorn.db"
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("SPOR_DB_YOLU", str(db_yolu))
+    kok_app = importlib.import_module("app")
+    kok_app = importlib.reload(kok_app)
+
+    yanit = kok_app.app.test_client().get("/sahalar")
+    assert yanit.status_code == 200
+    assert db_yolu.exists()
