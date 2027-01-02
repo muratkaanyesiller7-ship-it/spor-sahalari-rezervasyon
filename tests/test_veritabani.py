@@ -140,3 +140,53 @@ def test_bellek_ve_sqlite_guncelleme_silme_iptal(tmp_path: object) -> None:
     assert sqlite_depo.saha_sil(3) is True
     assert sqlite_depo.saha_sil(999) is False
     assert SqliteDeposu(db_yolu).saha_getir(3) is None
+
+
+def test_flask_uygulamasi_sqlite_ile_kalici_calisir(tmp_path: object) -> None:
+    from pathlib import Path
+
+    from spor_rezervasyon.app import app_olustur
+
+    assert isinstance(tmp_path, Path)
+    db_yolu = str(tmp_path / "canli.db")
+    istemci_1 = app_olustur(
+        baslangic_verisi=True, veritabani_yolu=db_yolu
+    ).test_client()
+
+    yeni_saha = istemci_1.post(
+        "/sahalar",
+        json={"ad": "Kalıcı Kort", "spor_turu": "tenis", "saatlik_ucret": 450},
+    )
+    assert yeni_saha.status_code == 201
+    saha_id = yeni_saha.get_json()["id"]
+
+    guncel = istemci_1.put(
+        f"/sahalar/{saha_id}",
+        json={"ad": "Kalıcı Tenis", "spor_turu": "tenis", "saatlik_ucret": 500},
+    )
+    assert guncel.status_code == 200
+    assert istemci_1.delete("/sahalar/3").status_code == 200
+
+    yeni_rez = istemci_1.post(
+        "/rezervasyonlar",
+        json={
+            "saha_id": saha_id,
+            "musteri_adi": "Murat Yeşiller",
+            "tarih": "2027-01-05",
+            "baslangic_saati": 10,
+            "bitis_saati": 12,
+        },
+    )
+    assert yeni_rez.status_code == 201
+
+    istemci_2 = app_olustur(
+        baslangic_verisi=True, veritabani_yolu=db_yolu
+    ).test_client()
+    sahalar = istemci_2.get("/sahalar").get_json()
+    assert [s["ad"] for s in sahalar] == [
+        "Merkez Halı Saha",
+        "Olimpik Basketbol Salonu",
+        "Kalıcı Tenis",
+    ]
+    rezler = istemci_2.get("/rezervasyonlar").get_json()
+    assert any(r["musteri_adi"] == "Murat Yeşiller" for r in rezler)

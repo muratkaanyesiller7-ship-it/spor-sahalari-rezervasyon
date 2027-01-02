@@ -144,7 +144,7 @@ def saha_guncelle_api(saha_id: int) -> ResponseReturnValue:
         guncel_saha = _saha_olustur_istekten(veri)
     except ValueError as hata:
         return {"hata": str(hata)}, 400
-    depo.sahalar[saha_id] = guncel_saha
+    depo.saha_guncelle(saha_id, guncel_saha)
     return saha_sozluge_cevir(guncel_saha, saha_id), 200
 
 
@@ -161,7 +161,7 @@ def saha_sil_api(saha_id: int) -> ResponseReturnValue:
     ]
     if aktif_rezler:
         return {"hata": "Aktif rezervasyonu olan saha silinemez."}, 409
-    del depo.sahalar[saha_id]
+    depo.saha_sil(saha_id)
     return {"silindi": saha_id}, 200
 
 
@@ -241,5 +241,5 @@ def web_saha_sil(saha_id: int) -> ResponseReturnValue:
             ),
             409,
         )
-    del depo.sahalar[saha_id]
+    depo.saha_sil(saha_id)
     return redirect(url_for("saha_api.web_ana_sayfa"))
