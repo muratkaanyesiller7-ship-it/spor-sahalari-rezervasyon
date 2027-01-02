@@ -6,12 +6,12 @@ from flask import Blueprint, redirect, render_template, request, url_for
 from flask.typing import ResponseReturnValue
 
 from spor_rezervasyon.api_yardimcilari import (
+    DepoTipi,
     depoyu_al,
     json_nesnesi_al,
     tam_sayi_al,
     zorunlu_metin_al,
 )
-from spor_rezervasyon.depo import VeriDeposu
 from spor_rezervasyon.rezervasyon import (
     Rezervasyon,
     rezervasyon_olustur,
@@ -53,7 +53,7 @@ def _musteri_uygun_mu(rez: Rezervasyon, aranan: str | None) -> bool:
 
 
 def _istekten_rezervasyon_uret(
-    depo: VeriDeposu,
+    depo: DepoTipi,
     veri: dict[str, object],
     saha_id: int,
     saha: Saha,
@@ -77,7 +77,7 @@ def _istekten_rezervasyon_uret(
 
 
 def _istekten_guncelle_veya_ekle(
-    depo: VeriDeposu,
+    depo: DepoTipi,
     haric_id: int | None = None,
 ) -> tuple[Rezervasyon | None, ResponseReturnValue | None]:
     """JSON isteğinden rezervasyon üretir veya uygun HTTP hata yanıtı döndürür."""
@@ -108,7 +108,7 @@ def _form_tam_sayi(deger: str, alan: str) -> int:
 
 
 def _formdan_rezervasyon_olustur(
-    depo: VeriDeposu,
+    depo: DepoTipi,
     form: Mapping[str, str],
 ) -> Rezervasyon:
     """HTML form alanlarından rezervasyon oluşturur."""

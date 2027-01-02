@@ -35,3 +35,7 @@ E-posta: muratkaanyesiller7@gmail.com
 - **31.12.2026 (`feature/saha-navigasyon-ve-playwright`):**
   - Üst menüyü sahalar ve rezervasyonlar arasında geçiş yapacak şekilde genişlettim, `/web` sayfasına spor türü filtresi ve detay sayfasına `Sahayı Sil` butonu ekledim (`base.html`, `sahalar.html`, `saha_detay.html`, `saha_api.py`).
   - CI akışına Playwright Chromium kurulumunu ekledim (`.github/workflows/ci.yml`, `requirements.txt`) ve saha akışları için gerçek tarayıcı E2E testlerini yazdım (`tests/test_playwright_sahalar.py`).
+
+- **02.01.2027 (`feature/sqlite-canli-baglanti`):**
+  - Canlı uygulamayı `spor_sahalari.db` SQLite dosyasına bağlayacak `veritabani_yolu` desteğini ve `saha_api` güncelleme/silme çağrılarını ekledim (`spor_rezervasyon/app.py`, `spor_rezervasyon/api_yardimcilari.py`, `spor_rezervasyon/saha_api.py`).
+  - Yeniden başlatma sonrasında verilerin kalıcı kaldığını doğrulayan Flask + SQLite entegrasyon testini ekledim (`tests/test_veritabani.py`).
